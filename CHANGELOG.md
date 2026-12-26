@@ -15,6 +15,9 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 - `data/pin-sizes.csv`: the pins of Phoenix Contact 1719215, J2 of Slice_GDHB and Slice_VCDC.
 - `spec/slice/front-panel.md`: Slice_GDHB and Slice_VCDC fit under the lid with that terminal, and
   notch the panel for its wires.
+- `deploy-pages.yml` stages the site with the locked dependencies, not an unpinned PyYAML, and
+  `kibot-ci.yml` retries the fabrication outputs with `scripts/retry.sh`, which has tests (#34).
+- `templates/dependabot.yml`: a board gets a weekly PR for the latest bread-infra release (#149).
 
 ---
 

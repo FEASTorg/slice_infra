@@ -40,5 +40,16 @@ class TestCaches(unittest.TestCase):
         self.assertNotIn("KIBOT_3D_MODELS", (WORKFLOWS / "kibot-ci.yml").read_text())
 
 
+class TestDependencies(unittest.TestCase):
+    def test_no_workflow_installs_unpinned_packages(self):
+        # Scripts run on uv.lock's versions. validate-manifest.yml keeps one fallback, for refs older than the lock.
+        for path in sorted(WORKFLOWS.glob("*.yml")):
+            for job in yaml.safe_load(path.read_text())["jobs"].values():
+                for step in job.get("steps", []):
+                    if "pip install" in step.get("run", ""):
+                        with self.subTest(workflow=path.name, step=step["name"]):
+                            self.assertEqual(step.get("if"), "steps.lock.outputs.present != 'true'")
+
+
 if __name__ == "__main__":
     unittest.main()

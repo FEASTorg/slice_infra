@@ -45,15 +45,15 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Install PyYAML
-        run: pip install --user pyyaml
-
       - name: Checkout infra scripts
         uses: actions/checkout@v4
         with:
           repository: feastorg/bread-infra
           ref: ${{ inputs.infra_ref }}
           path: _infra
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
 
       - name: Download KiBot outputs (from the KiBot run)
         uses: actions/download-artifact@v5
@@ -74,7 +74,8 @@ jobs:
 
       - name: Stage the site
         run: >-
-          python3 _infra/scripts/stage_board_site.py
+          uv run --locked --no-dev --project _infra
+          python _infra/scripts/stage_board_site.py
           --repo "${{ github.event.repository.name }}"
           --artifacts _downloads
           --config docs/kibot/config.kibot.site.yml

@@ -71,11 +71,16 @@ from it.
 | [4mzs8](https://osf.io/4mzs8/) | BREAD Slice - Pump Control Board (Specialized) (SLC_PUMP) | linked | none |
 | [x4yqj](https://osf.io/x4yqj/) | BREAD LOAF_x08 | component | [Loaf_x008](https://github.com/feastorg/Loaf_x008) |
 
-Slice_DCMT and Slice_RLHT are tied to their pages by the archive snapshots
-they carry: `archive/hw_archive/g1-2021-06-08-mtu` matches the date 6aw9m was
-created, and `archive/hw_archive/osf_2022-05-19` matches pf6gy. Loaf_x008 holds
-x4yqj's file history, imported with its OSF dates. Every other row is matched
-by title only; note that LOAF_ESPC on OSF is Ctrl_ESPT here (named Loaf_ESPT until 2026-11-27).
+Nine repos are tied to their pages by content. On 2026-12-13 each held files
+byte-identical to a version on its OSF page: Loaf_x008 (22 files), Slice_RLAY
+(6), Slice_STEP (5), Slice_DCMT (4), Slice_SERV (3), Slice_USBP (3),
+Slice_LVAI (1), Loaf_x004 (1) and Ctrl_ESPT (1). Loaf_x008 also holds x4yqj's
+file history, imported with its OSF dates.
+
+Slice_RLHT shares no identical file with pf6gy. It is tied by its four
+`archive/hw_archive/osf_*` snapshots, whose dates are dates of pf6gy's file
+versions. Every other row is matched by title only. LOAF_ESPC on OSF is
+Ctrl_ESPT here (named Loaf_ESPT until 2026-11-27).
 
 Slices not in the table have no OSF page that we know of. Other people have
 published BREAD Slices on OSF as separate projects that u2h4g does not link;

@@ -10,6 +10,12 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+### Changed
+
+- `data/pin-sizes.csv`: the pins of Phoenix Contact 1719215, J2 of Slice_GDHB and Slice_VCDC.
+- `spec/slice/front-panel.md`: Slice_GDHB and Slice_VCDC fit under the lid with that terminal, and
+  notch the panel for its wires.
+
 ---
 
 ## v1.21.31 — 2026-12-24

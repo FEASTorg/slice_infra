@@ -50,8 +50,8 @@ above the part's height. The height must come from the part's 3D model;
 `hardware.heights` can raise it, for a mated plug larger than the jack, but
 cannot set it alone. Without a model height the notch runs the full height.
 A cable-exit footprint has no model, so `hardware.heights` alone sets the top of
-its notch, as on Slice_ACAR_S2L, Slice_ACAR_L2L and Slice_STPC
-([bread-mechanical#27](https://github.com/feastorg/bread-mechanical/issues/27)).
+its notch, as on Slice_ACAR_S2L, Slice_ACAR_L2L, Slice_STPC, Slice_GDHB and
+Slice_VCDC ([bread-mechanical#27](https://github.com/feastorg/bread-mechanical/issues/27)).
 
 [Slice_ACAR_S2L](https://github.com/feastorg/Slice_ACAR_S2L) is the worked
 example. Its probe jack is turned toward the front and down, the mated plug
@@ -70,10 +70,6 @@ These nine Slices do not meet the rule today:
 | Slice_IAQM | four gas sensors, 3 past the edge |
 | Slice_USBP | the plugs of four USB-A sockets, and of a USB-C socket if its hub option is fitted |
 | Slice_VCAC | the plug of a 3.5 mm audio jack |
-
-Two Slices do not fit under the lid: J2 of Slice_GDHB and Slice_VCDC, a WAGO
-2606-1104, stands 24.0 above the board (WAGO's 3D model) and the case leaves
-21.57. Their READMEs say to leave the lid off.
 
 The plugs of Slice_LEPD's PicoBlade headers have not been checked. The
 [format check](formats.md#what-the-check-looks-at) finds a part that crosses

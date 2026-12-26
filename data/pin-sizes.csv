@@ -62,3 +62,4 @@ MOC3083TVM,,,0.51,0.3,0.592,sheet,,onsemi MOC3083M Rev. 2,DIP lead
 SFH620A-3X016,,,0.6,0.35,0.695,sheet,,Vishay SFH620A Rev. 2.4,"0.50 and 0.25, +0.10 each"
 IRLZ34NPBF,,,1.01,0.61,1.180,sheet,,"Infineon IRLZ34N Rev. 2.1, PG-TO220-3-U05",largest b and c; the smallest are 0.38 x 0.36
 U2 MQ-137; U3 MQ-8; U4 MQ-136; U5 MQ-7,,,1,,1.000,drawn,,a model drawn from Hanwei's MQ-4 drawing,the MPN as Slice_IAQM writes it
+1719215,,,1.8,0.9,2.012,sheet,2.1,"Phoenix Contact 00857610/02, SPT 5/..-H-7,5-ZB","1.7 x 0.8, +/-0.1 each"

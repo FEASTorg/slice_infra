@@ -522,8 +522,8 @@ workflow file of the tagged commit, and without one the tag does nothing.
    ```
 
    The tag publishes a pre-release with `<board>-g3-r1-jlc.zip`: the files above, the
-   schematic and board PDFs, the interactive BoM, the board renders, the license and
-   `SHA256SUMS`.
+   schematic and board PDFs, the interactive BoM, the board renders, the licence files
+   and `SHA256SUMS`.
 3. Order from that zip. `sha256sum -c SHA256SUMS` checks the unpacked files.
 4. When the boards arrive, test them; for a Slice, write a
    [bench record](../spec/slice/bench-records.md).

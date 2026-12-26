@@ -156,7 +156,7 @@ license:
   hardware: "CERN-OHL-S-2.0"
   firmware: "GPL-3.0-or-later"
   software: "GPL-3.0-or-later"
-  docs: "CC-BY-4.0"
+  docs: "CERN-OHL-S-2.0"          # docs have the licence of what they describe
 
 # ── Repository ────────────────────────────────────────────────────────────────
 repository:

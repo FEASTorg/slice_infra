@@ -263,6 +263,21 @@ class Package(unittest.TestCase):
             sorted(sums.splitlines()), sorted(f"{hashlib.sha256(d).hexdigest()}  {n}" for n, d in contents.items())
         )
 
+    def test_the_hardware_licence_goes_with_the_files(self):
+        licences = {
+            "LICENSING.md": "summary",
+            "LICENSES/CERN-OHL-S-2.0.txt": "hardware",
+            "LICENSES/GPL.txt": "software",
+        }
+        (self.repo / "LICENSES").mkdir()
+        for name, text in licences.items():
+            (self.repo / name).write_text(text)
+        self.assertEqual(self.package()[0], 0)
+        with zipfile.ZipFile(self.out / "Slice_RLAY-g3-r1-jlc.zip") as z:
+            self.assertEqual({n: z.read(n).decode() for n in licences}, licences)
+            sums = z.read("SHA256SUMS").decode()
+            self.assertIn(f"{hashlib.sha256(b'hardware').hexdigest()}  LICENSES/CERN-OHL-S-2.0.txt", sums)
+
     def test_the_same_build_gives_the_same_bytes(self):
         self.package()
         asset = self.out / "Slice_RLAY-g3-r1-jlc.zip"

@@ -88,8 +88,8 @@ version:
 
 license:
   hardware: "CERN-OHL-S-2.0"
-  firmware: "MIT"
-  documentation: "CC-BY-SA-4.0"
+  firmware: "GPL-3.0-or-later"
+  documentation: "CERN-OHL-S-2.0"
 
 repository:
   url: "https://github.com/feastorg/can-nano-shield"

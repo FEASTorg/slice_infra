@@ -76,7 +76,8 @@ from inside KiCad and silently passes CI:
      (scripts/source_stamp.py), or, on a board too narrow for one line, two texts holding
      ${SOURCE_STAMP_PATH} and ${SOURCE_STAMP_REV}. Without it a fabricated board cannot be traced to the
      files it was made from. Advisory, with or without --prefab, until the fleet's
-     templates and boards carry the text; a later release makes --prefab fail on it.
+     templates and boards carry the text; a later release makes --prefab fail on it. A board file
+     with a stamp variable baked in as a board property gets an advisory line too.
 
  13. Fabrication baseline: the board file says 1.6 mm, lead-free HASL, green mask and white
      silkscreen (spec/slice/design-constraints.md, "Fabrication Baseline"), and slice.yaml
@@ -121,15 +122,8 @@ KICAD10_PCB = 20260206
 KICAD10_SCH = 20260306
 
 # Libraries that ship with KiCad. Anything else must come from KiCad-Master-Lib.
-STOCK = re.compile(
-    r"^(4xxx|74x|Amplifier|Analog|Audio|Auxiliary_Items|Battery|Buffer|Button|Buzzer|CPLD_|CPU"
-    r"|Calibration|Capacitor|Choke|Comparator|Connector|Converter|Crystal|DSP_|Device|Diode"
-    r"|Display|Driver|FPGA_|Fiber_Optic|Fiducial|Filter|Fuse|GPU|Graphic|Heatsink|Inductor"
-    r"|Interface|Isolator|Jumper|LED|Logic|MCU|Mechanical|Memory|Module|Motor|Mounting|NetTie"
-    r"|OptoDevice|Oscillator|Package|Pin|Potentiometer|Power|RF|Reference|Regulator|Relay"
-    r"|Resistor|Security|Sensor|Simulation|Socket|Switch|Symbol|TerminalBlock|TestPoint|Timer"
-    r"|Transformer|Transistor|Triac|Valve|Varistor|Video|power)"
-)
+STOCK_LIST = Path(__file__).resolve().parent.parent / "data" / "kicad-stock-libraries.txt"
+STOCK = frozenset(line for line in STOCK_LIST.read_text().splitlines() if line and not line.startswith("#"))
 
 LIB_RE = re.compile(r'\(name "([^"]+)"\)\(type "KiCad"\)\(uri "([^"]+)"\)')
 
@@ -295,7 +289,7 @@ def check_libraries(
         lib, _, item = ref.partition(":")
         if not lib:
             continue
-        if STOCK.match(lib):
+        if lib in STOCK:
             if stock_sym and stock_fp:
                 why = stock_found(kind, lib, item, stock_sym, stock_fp)
                 if why:
@@ -1522,6 +1516,19 @@ def check_source_stamp(hw: Path) -> None:
     print('    source commit (docs/jlc-ordering.md, "Source stamp")')
 
 
+BAKED_STAMP = re.compile(r'^\t\(property "(SOURCE_STAMP(?:_PATH|_REV)?)"', re.M)
+
+
+def check_baked_stamp(hw: Path) -> None:
+    """A board file saved by KiCad copies the project's text variables into itself, the stamp's among them, and
+    moves the stamp text within the file. Advisory: the build clears them, but a plot made without it does not."""
+    for pcb in sorted(hw.glob("*.kicad_pcb")):
+        baked = BAKED_STAMP.findall(pcb.read_text(errors="ignore"))
+        if baked:
+            print(f"  prefab (advisory): {pcb.name} has {', '.join(baked)} baked in as a board property, from a KiCad")
+            print('    save (docs/jlc-ordering.md, "Source stamp")')
+
+
 def check_prefab(hw: Path, problems: list[str], enforce: bool = False) -> None:
     """Is every fitted part ready to order from JLC (docs/jlc-ordering.md)? Without --prefab, one advisory line;
     with it, each part not ready, by reference, and each one a problem."""
@@ -1794,6 +1801,7 @@ def main() -> int:
     check_format(args.repo, problems, enforce=args.format == "enforce")
     check_prefab(hw, problems, enforce=args.prefab)
     check_source_stamp(hw)
+    check_baked_stamp(hw)
     check_warnings(args.repo, hw)
 
     name = args.repo.resolve().name

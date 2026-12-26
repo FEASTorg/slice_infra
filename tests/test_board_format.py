@@ -206,7 +206,7 @@ def core_parts(pattern: str, mcu: str, version: str = "v0") -> dict[str, tuple]:
     out = {}
     for role, p in parts.items():
         ref = p["ref"] if isinstance(p["ref"], str) else p["ref"][-1]
-        out[role] = (f"Package:{p['footprint']}", ref, p["at"][0], p["at"][1], p["at"][2], p["side"])
+        out[role] = (f"Package_SO:{p['footprint']}", ref, p["at"][0], p["at"][1], p["at"][2], p["side"])
     return out
 
 
@@ -319,7 +319,7 @@ class FormatCheck(unittest.TestCase):
 
     def test_wrong_footprint(self):
         u = core_parts("slice-S-v0", "nano")["buck_u"]
-        found, _ = self.findings(self.board(change={"buck_u": ("Package:TSOT-23-6", *u[1:])}))
+        found, _ = self.findings(self.board(change={"buck_u": ("Package_SO:TSOT-23-6", *u[1:])}))
         self.assertEqual([f["item"] for f in found], ["core.buck_u"])
         self.assertIn("TSOT-23-6", found[0]["msg"])
 
@@ -386,7 +386,7 @@ class FormatCheck(unittest.TestCase):
             mcu = core_parts(pattern, "nano", "v1")["mcu"]
             soldered = ("Module:Arduino_Nano", *mcu[1:])
             with self.subTest(pattern=pattern):
-                self.assertEqual(mcu[0], "Package:Arduino_Nano_Headers")
+                self.assertEqual(mcu[0], "Package_SO:Arduino_Nano_Headers")
                 self.assertEqual(self.items(self.board(pattern, built="v1", declared="v1")), [])
                 repo = self.board(pattern, change={"mcu": soldered}, built="v1", declared="v1")
                 self.assertEqual(self.items(repo), ["core.mcu"])

@@ -6,14 +6,14 @@ bus, and what a stop does and does not do. The slot itself is in
 
 It covers the 40 Slices and Loaf_x004 on main at 2026-12-24. **No stack has been powered to check
 these figures.** *Calculated* means worked out from a board file, a README rating or a datasheet.
-*Estimated* means that at least one input is my assumption. **Proposed** marks what is not
-decided: do not build on it yet.
+*Estimated* means that at least one input is my assumption.
 
 ## Before you switch on
 
 1. Add up the 12 V currents: [Power](#power).
 2. Give every bus device its own address: [Addresses](#addresses).
-3. Fit at most eight Slices and run the bus at 50 kHz: [The I²C bus](#the-ic-bus).
+3. Join the controller through a level shifter, fit at most eight Slices, and run the bus at 50 kHz:
+   [The I²C bus](#the-ic-bus).
 4. **Never insert or remove a Slice with the Loaf powered.** The bulk capacitors of some Slices
    charge with no soft start and pull the 12 V down (estimated: to between 9 and
    10 V for Slice_BUCK or Slice_STEP). Set Slice_DCMT's S1 and S2 and Slice_STEP's J5 with the supply off too.
@@ -21,13 +21,19 @@ decided: do not build on it yet.
    loads start at once: [What a stop does](#what-a-stop-does).
 6. Use **one USB cable per stack**, from a laptop on battery or through an isolator. Each cable
    joins the PC's ground to the Loaf's, so a second one, or a mains-powered PC, makes another
-   path for motor and heater current. **Unplug USB before you switch the Loaf off, and plug it in
-   again only when the Loaf is on.** With the Loaf off, USB in most Slices puts about
+   path for motor and heater current. **USB only while the Loaf is on:** plug it in after you switch
+   the Loaf on, and unplug it before you switch the Loaf off. A board's first power-up page may do it
+   the other way round once, to measure the +5V. With the Loaf off, USB in most Slices puts about
    [4 V on the bus](slice-interface-1.md#power). Today's boards wait for the 12 V. On a board made
    from older files +5V can pass 6 V when the 12 V comes back
    ([why, and how to tell](formats.md#the-cores-5-v-buck)).
    Slice_BUCK, Slice_LEPD, Slice_RLAY, Slice_SERV and Slice_THRM_31856 take commands or give
    readings over USB only. With two of them in a stack, put an isolator in every cable but one.
+7. **Wire a load that must stop to a relay's NO contact, never to NC.** A stop releases the relays,
+   and that closes NC.
+8. **Try the stop before each run.** Press it while an output is on, and see that the output goes
+   off, not only that the LEDs turn red. Why this matters:
+   [What a stop cannot do](#what-a-stop-cannot-do).
 
 ## Power
 
@@ -90,43 +96,47 @@ fuse per slot, and no Slice has one for its whole 12 V input.
 5 kΩ, or 11.0 V into 10 kΩ (calculated). Slice_FPSG needs about 10.35 V at the Slice for its 10 V
 excitation (estimated).
 
-Any two of Slice_DCMT, Slice_STEP and Slice_BUCK at their worst pass 6 A.
-
-**Proposed:** at most 3 A per slot, besides the 6 A total. Today nothing limits a slot. Those three
-take a little over 3 A at worst, logic included, so they would need a lower rating from the bus.
+**There is no limit per slot, only the 6 A in total.** Any two of Slice_DCMT, Slice_STEP and
+Slice_BUCK at their worst pass it. The most that one Slice takes is 3.1 A, over two +12V contacts
+whose maker rates each at 3 A.
 
 ## Addresses
 
-Two devices with one address answer together, and the reply is wrong. These are the addresses on
-main (firmware's `I2C_ADR`, the parts' straps, Atlas Scientific's data sheets):
+Two devices with one address answer together, and the reply is wrong. These are the defaults
+(firmware's `I2C_ADR`, the parts' straps, Atlas Scientific's data sheets):
 
 | Address | Device | Note |
 | --- | --- | --- |
-| 6 (0x06) | Slice_HEAT | in 0x04-0x07, which I²C reserves for high-speed mode |
-| 18 (0x12) | Slice_THRM_31855 **and** Slice_VCDC | **collide:** change one before both share a Loaf |
+| 17 (0x11) | Slice_VCDC | new default. **Firmware from before it answers at 18** |
+| 18 (0x12) | Slice_THRM_31855 | collides with a Slice_VCDC that has older firmware |
 | 19 (0x13) | Slice_RLHT | G1 and G2 boards; no firmware for G3 yet |
 | 20 (0x14) | Slice_STEP | its reply holds no data, and no bus command reaches a motor |
 | 21 (0x15) | Slice_DCMT | |
+| 22 (0x16) | Slice_HEAT | new default. **Firmware from before it answers at 6 (0x06),** which I²C reserves, so a bus scan may skip it |
 | 23 (0x17) | Slice_LVAI | acknowledges, sends no data |
 | 0x52, 0x77 | Slice_IAQM's ENS160 and BME280 | on the slot bus as delivered (JP1, JP2 at 1-2). **Two Slice_IAQM collide:** set JP1 and JP2 to 2-3 |
-| 0x61 to 0x6F, 0x70 | EZO circuits on Slice_ACAR_S2L and Slice_ACAR_L2L | below. Two of one kind collide: give each its own address with `I2C,n` first |
-| 0x64, 0x65, 0x66 | OEM modules on Slice_AOEM: EC, pH, ORP | on the slot bus only with JP1 and JP2 at BUS, which is not the delivered state. **EC collides with an EZO-EC, ORP with an EZO-RTD.** I have not checked the DO module's address |
+| 0x61 to 0x6F, 0x70 | EZO circuits on Slice_ACAR_S2L and Slice_ACAR_L2L | on the slot bus only at `3V3 I2C`, which a 5 V bus rules out. Two of one kind collide: give each its own address with `I2C,n` first |
+| 0x64, 0x65, 0x66, 0x67 | OEM modules on Slice_AOEM: EC, pH, ORP, DO | on the slot bus only with JP1 and JP2 at BUS, which is not the delivered state. **EC collides with an EZO-EC, ORP with an EZO-RTD, DO with an EZO-PMP** |
 
 EZO defaults: DO 0x61, ORP 0x62, pH 0x63, EC 0x64, RTD 0x66, PMP 0x67, FLO 0x68, CO2 0x69, PRS 0x6A,
 O2 0x6C, PMP-L 0x6D, HUM 0x6F, RGB 0x70.
 
 **The Loaf cannot reach every Slice.** The sketches of Slice_BUCK, Slice_LEPD, Slice_RLAY,
-Slice_SERV and Slice_THRM_31856 work over USB only and never join the bus. The other 28 Slices
-have no firmware on main, and so no address.
+Slice_SERV and Slice_THRM_31856 work over USB only and never join the bus. The same goes for the bench
+test sketches of 21 more Slices: none has an address. Slice_FPSG, Slice_STPC and the five templates
+have no firmware on main.
 
 To change an address, edit `I2C_ADR` in the sketch. In Slice_DCMT, Slice_RLHT and Slice_THRM_31855
 a build flag, `-DI2C_ADR=<n>`, does it too.
 
-22 (0x16) and 17 (0x11) are free today: use them if you move Slice_HEAT or Slice_VCDC, as their
-READMEs describe. **Proposed:** make them the new defaults.
+**A controller that still uses the old numbers does not find a Slice with the new firmware.** Change both
+together, and check with a bus scan.
 
 ## The I²C bus
 
+- **Wire the controller through a level shifter: the bus is at 5 V.** This is the only supported
+  wiring, for a Raspberry Pi the [BSS138 shifter](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md).
+  A Pi wired straight to the Loaf gives 3.3 V, and a Nano is only sure to read HIGH from 3.5 V.
 - **Run it at 50 kHz.** On a Raspberry Pi 4 it was the only rate that ran clean, with the core clock
   pinned: 66 kHz and up lost data (CRUMBS'
   [platform setup](https://github.com/feastorg/CRUMBS/blob/main/docs/platform-setup.md#the-ic-bus)).
@@ -146,18 +156,13 @@ without the Nanos' own pull-ups. I²C allows 1.0 µs at 100 kHz.
 **Pull-down budget.** Whatever holds a line LOW sinks the current of every pull-up on it. An
 ATmega328P is specified for 3 mA at 0.4 V. Calculated, at nominal values:
 
-| Wiring | The controller's side takes | Left for the Slices | That is |
-| --- | --- | --- | --- |
-| Pi through the [BSS138 shifter](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md): 5 V bus | 2.36 mA (10 kΩ to 5 V, 1.8 kΩ and 10 kΩ to 3.3 V) | 0.64 mA | two 10 kΩ Slices, or one 4.7 kΩ Slice |
-| Pi wired straight to the Loaf: 3.3 V bus | 1.61 mA (1.8 kΩ) | 1.39 mA | four 10 kΩ Slices, or two 4.7 kΩ Slices |
-
+- The Pi and the shifter take 2.36 mA (10 kΩ to 5 V, 1.8 kΩ and 10 kΩ to 3.3 V). That leaves 0.64 mA
+  for the Slices: two 10 kΩ Slices, or one 4.7 kΩ Slice.
 - A 10 kΩ Slice takes 0.29 mA and a 4.7 kΩ Slice 0.62 mA. Which is which is in
   [Logic levels and pull-ups](slice-interface-1.md#logic-levels-and-pull-ups).
 - A Nano whose sketch starts I²C also pulls each line up inside the chip: about 0.13 mA each
   (estimated, 35 kΩ). Eight take 1.05 mA, which is more than the shifter leaves.
 - Over the budget, a LOW is no longer sure to be low enough. Expect errors, not damage.
-
-**Proposed:** the shifted 5 V bus as the only supported wiring.
 
 ### A line that stays LOW
 
@@ -166,8 +171,8 @@ No slot has a reset line, and an e-stop resets nothing. What a controller should
 1. After three failed transfers in a row, send nine clocks on SCL and a stop condition. That frees an
    SDA held LOW.
 2. If it still fails, report it, and treat every Slice as out of reach.
-3. A held SCL clears only when the Slice that holds it resets. The 12 Slices with firmware have a
-   hardware watchdog of 250 ms to 1 s. Wait 2 s and try again.
+3. A held SCL clears only when the Slice that holds it resets. Every sketch has a hardware
+   watchdog of 250 ms to 1 s, but Slice_IAQM's has 4 s. Wait 5 s and try again.
 4. Then ask for the Loaf's power to be switched off and on.
 
 ### One dead Slice stops the bus
@@ -230,15 +235,29 @@ stack, let it pull the line LOW through an open-drain transistor, as the
 [wiring page](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md#e-stop)
 shows.
 
-**Proposed:** a command timeout that is on by default in every Slice that can heat, move or switch a
-load.
+The rule is that such a Slice switches its outputs off by itself after 10 s without a message.
+[Only two have the timer yet](firmware.md#a-slice-that-heats-moves-or-switches-a-load), so do not
+count on it.
+
+### What a stop cannot do
+
+**One chip per Slice carries the stop:** the buffer behind pin 6. If its output is stuck at run, the
+hardware does not cut the outputs. The sketch reads the same signal, so it sees no stop either: the
+status LED stays green, and no message comes. The other Slices still stop.
+
+There is no second path for now. Two things cover it, and both are needed:
+
+- [Try the stop before each run](#before-you-switch-on).
+- **Give each heater an external thermal cut-off** that opens its supply without any Slice.
+
+**These boards are not certified safety equipment.** Do not rely on their stop where its failure could
+injure someone.
 
 ## INT and SYNC
 
-Do not use them yet. No Slice's firmware does, no pull-up is active, and on the 34 Nano Slices they
-go to D3 and D4 with no series resistor. Two outputs that drive against each other could pass about
-100 mA (estimated); an ATmega328P pin is rated 40 mA.
+The rule is in [Slice Interface 1](slice-interface-1.md#int-and-sync): a Slice only pulls INT LOW, the
+controller's side pulls it up, and only the controller drives SYNC.
 
-**Proposed** ([#174](https://github.com/feastorg/bread-infra/issues/174)): INT is active LOW, and a
-Slice only pulls it LOW or releases it. SYNC is driven only by the controller. The controller's side
-fits one 10 kΩ pull-up on INT.
+Nothing uses them yet, and nothing pulls INT up by default. On the 34 Nano Slices both go to D3 and D4
+with no series resistor. **A sketch that breaks the rule can damage a pin:** two outputs that drive
+against each other could pass about 100 mA (estimated), and an ATmega328P pin is rated 40 mA.

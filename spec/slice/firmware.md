@@ -12,7 +12,8 @@ marked **Not yet met**, which names the boards and libraries that fall short.
 
 ## Status LED
 
-A Slice with the BREADS status LED (one WS2812B on D5) shows:
+A Slice with the BREADS status LED (one WS2812B on D5, on Slice_ACAR_S2L and Slice_ACAR_L2L on D12)
+shows:
 
 | State | Colour |
 | --- | --- |
@@ -20,11 +21,15 @@ A Slice with the BREADS status LED (one WS2812B on D5) shows:
 | Running | green |
 | E-stop held | red |
 | A firmware hold: a command-watchdog trip, or a latched fault such as an over-temperature | amber |
+| A stop that has not cut the power | red and amber in turn |
 
 Red wins over amber: with the e-stop held and a trip latched, the LED is red.
 Red means the hardware line needs attention; amber means the Slice is holding
 on its own, and is cleared at the console or by the controller
 (`CLEAR_WATCHDOG_TRIP`, `CLEAR_FAULTS`).
+
+Red and amber in turn needs a board that measures its own output supply. Slice_SERV does it. Switch the
+supplies off and do not use the board: a part of its stop has failed.
 
 The LED is written only from the main loop, and only when its colour changes.
 
@@ -134,7 +139,8 @@ pull-up or drives the pin, or a G2 Slice_DCMT or Slice_RLHT (below).
 Slice_BUCK, Slice_LEPD, Slice_LVAI, Slice_RLAY, Slice_SERV, Slice_STEP,
 Slice_THRM_31855, Slice_THRM_31856 and Slice_VCDC use it, and Slice_HEAT's own
 code reads D2 with no pull-up; all ten take LOW as stop. Slice_DCMT and Slice_RLHT still use the default, which takes LOW as stop
-and enables the pull-up. No other Slice's firmware reads the line yet.
+and enables the pull-up. The bench test sketches of 21 more Slices read it without the pull-up too.
+Slice_FPSG, Slice_STPC and the five templates have no firmware.
 
 **By generation.** The rule is for G3: every G3 Slice carries the pull-down, and
 its firmware reads the line without a pull-up (`EStop::Input::NoPullUp`). No G3
@@ -192,10 +198,13 @@ D1 is an output
 | ATmegaBOOT (ATmega328P (Old Bootloader)) | after every reset, power-on included | an output with one HIGH pulse of 100 ms, then LOW; still an output when the firmware starts |
 
 A pull resistor cannot hold a pin that is driven. So a load switched from D13
-switches at such a reset, whatever resistor is fitted. Where another output
-drives D13 as an input to the Nano, the two outputs fight until the boot loader
-is done, and a series resistor limits the current: Slice_USBP (R50) and Slice_DCMT (R27)
-have 430 Ohm, at most 12 mA from 5 V.
+switches at such a reset, whatever resistor is fitted. Two rules follow for a board:
+
+- **Nothing that heats or moves a load goes on D13 or D1.** No Slice on main breaks this:
+  Slice_STEP's D13 is driver 1's direction, which moves nothing without a step.
+- **Where another output drives D13, fit 430 Ohm in series.** Otherwise the two outputs fight
+  until the boot loader is done. Slice_USBP (R50) and Slice_DCMT (R27) have it: at most 12 mA
+  from 5 V.
 
 Slice_RLHT meets the safe-level rule. On its current board 100 kOhm holds HTR_EN low,
 which opens both relays and takes the supply from the triac's gate drive. On its older
@@ -206,6 +215,81 @@ that into a low INH on both half-bridges of the channel, which is off. Each PWM
 line has 100 kOhm to ground. Its G2 boards do not: the PWM, DIRECTION and BRAKE
 inputs of their LMD18200 drivers connect only to Nano pins
 ([feastorg/Slice_DCMT#66](https://github.com/feastorg/Slice_DCMT/issues/66)).
+
+## A Slice That Heats, Moves or Switches a Load
+
+Twelve Slices do: Slice_BUCK, Slice_DCMT, Slice_GDHB, Slice_HEAT, Slice_IOAC, Slice_IOCT,
+Slice_RLAY, Slice_RLHT, Slice_SERV, Slice_STEP, Slice_STPC and Slice_USBP. Sensor Slices and
+all others are exempt. An EZO-PMP pump on Slice_ACAR_S2L or Slice_ACAR_L2L is not covered: neither
+a stop nor a timer switches it off. Each of the twelve, and every new Slice of this kind, meets two
+rules:
+
+- **A stop cuts the outputs in hardware,** without the sketch. All twelve boards on main do
+  ([E-stop Polarity](#e-stop-polarity)). Boards made from older files may not. One stuck chip
+  defeats it: [What a stop cannot do](stacking.md#what-a-stop-cannot-do).
+- **The outputs go off by themselves 10 s after the controller's last message.** A controller
+  that has crashed must not leave a heater on.
+
+For the second rule:
+
+- **The clock runs while something is on that the controller switched on over the bus.** It starts
+  with the first such command that the Slice accepts. A target for a closed loop counts as on, also
+  while the loop gives no output. Nothing has to arm it. Everything off, by the controller or by a
+  stop, ends it: a silent bus is then no fault.
+- **Any valid message to this Slice restarts it,** also a status query. The Slice cannot tell who sent
+  it. So a second reader on the bus, such as a logger, keeps a heater on after the controller has
+  died. Let only the controller talk to these Slices.
+- **What a person types over USB is not timed.** It starts no clock, and it does not restart a running
+  one.
+- **When the clock runs out, every output of the Slice goes off,** also one that was typed on. The
+  trip latches: the outputs stay off until it is cleared, and clearing starts nothing
+  ([Command Watchdog](#command-watchdog)). The status LED is amber.
+- **A heater that runs for days needs a controller that talks for days.** One status query a second is
+  enough. A job without a controller is started over USB.
+- **10 s is the default, and a controller may set another time** with `SET_WATCHDOG`, up to 60 s.
+  0 does not switch the timer off: it puts the 10 s back. At the bench a typed command may still
+  switch it off, as `WDOG=0` does on Slice_DCMT and Slice_RLHT.
+
+Why 10 s: at 5 s, a rig that asks every 2.5 s lost its heater to one late message.
+
+**"Off" is not harmless everywhere.** Where the sketch can switch the power, it is the state that an
+e-stop gives the outputs, or the brake where the contracts name it, as for Slice_DCMT. On two boards
+the sketch cannot:
+
+- Slice_STEP: the timer stops the steps. **The motors stay powered and hold.** Only a stop frees them.
+- Slice_SERV: the timer stops the pulses. **The servo supply stays on:** analog servos go limp, many
+  digital ones hold. Only a stop cuts the supply.
+
+On the others:
+
+- Slice_STPC loses the holding torque: a raised load can fall. After a stop this goes for Slice_STEP
+  and Slice_SERV too.
+- Slice_DCMT and Slice_GDHB: a held load can drop.
+- Slice_IOAC: the analog outputs go to 0 V. Slice_IOCT: the outputs open. Check what the connected
+  device does then.
+- Slice_RLAY: a load on an NC contact turns on.
+- Slice_USBP: the device on the port loses its supply. A disk may be writing at that moment.
+- Slice_RLHT: the heater is off, but its mains terminals stay live.
+
+Plan the machine so that this state is safe.
+
+**What it costs on the bus** (calculated). A keep-alive is 8 bytes: the address, type, opcode and
+length, three bytes of data and the CRC, as in the lease form of `SET_WATCHDOG`. That is 74 clocks
+with the start and the stop: about 0.75 ms at 100 kHz, and 1.5 ms at the 50 kHz that
+[stacking](stacking.md#the-ic-bus) recommends. A status query, with its reply of 31 bytes, takes
+about 7 ms at 50 kHz. A controller that polls anyway needs no keep-alive.
+
+| Each Slice gets a message | Eight Slices, keep-alives, 50 kHz | Eight Slices, status queries, 50 kHz | Messages in a row that can be lost |
+| --- | --- | --- | --- |
+| every 1 s | 1.2 % of the bus | 5.5 % | 8 |
+| every 2.5 s | 0.5 % | 2.2 % | 2 |
+
+**Not yet met.** Only Slice_DCMT and Slice_RLHT have the timer, for their G1 and G2 boards, and it
+is off until a controller arms it. Once armed, it also differs from this rule: it runs on through a
+stop and while everything is off, and a line typed over USB restarts it, unless the controller armed
+it with the lease form. Slice_HEAT takes targets over the bus and has no timer: when the
+controller dies it goes on heating. The other nine take no command that switches a load over the
+bus today. They need the timer before they do.
 
 ## Command Watchdog
 

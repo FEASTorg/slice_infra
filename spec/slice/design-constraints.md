@@ -88,6 +88,8 @@ table gives the closest.
 | Mechanical Definition - Slice Casing | 3D printed, solid infill, layer height under 0.5 mm                                    |
 | Emergency Stop Interlock Chain       | Must be wired such that "open state" indicates the device should be in an E-Stop State |
 | Component Selection                  | Prefer through-hole, socket-able chips for easy soldering and replacement              |
+| Nano D13 and D1                      | Nothing that heats or moves a load: the boot loader drives both pins. 430 Ω in series where another output drives D13 ([why](firmware.md#boot)) |
+| Loads that must stop on an e-stop    | On a relay's NO contact, never NC ([why](slice-interface-1.md#e-stop))                 |
 
 ## Choosing Parts
 

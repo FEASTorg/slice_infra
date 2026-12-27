@@ -75,9 +75,35 @@ A Slice's microcontroller joins pins 3, 4, 7 and 8 in one of three ways:
   Slice_TEMP_NUCL_L4L, Slice_TEMP_NUCL_S4L, Slice_TEMP_PICO_L4L and
   Slice_TEMP_PICO_S2L (jumpers on the bus side).
 
-**Not defined:** which of pins 6–8 a Slice must connect, and the timing of
-INT and SYNC. What is proposed, and why not to use them yet, is in
-[INT and SYNC](stacking.md#int-and-sync).
+**Not defined:** which of pins 6–8 a Slice must connect, and how long a pulse
+on INT or SYNC lasts.
+
+### INT and SYNC
+
+- **INT is active LOW. A Slice only pulls it LOW or releases it.** It never
+  drives INT HIGH: another Slice may pull it LOW at that moment. On a Nano, write
+  the pin LOW once and switch it between output and input, with no pull-up.
+- **The controller's side pulls INT up, with one resistor:** 10 kΩ to +5V. A
+  channel of the BSS138 shifter board has that resistor on its 5 V side.
+  No Slice fits one on the bus side, and a Slice that has one behind a jumper
+  leaves it open. Six Slices pull INT and SYNC up to 3.3 V behind a PCA9306
+  ([below](#logic-levels-and-pull-ups)).
+- **Only the controller drives SYNC.** A Slice never makes it an output.
+- **SYNC rests LOW. HIGH, or its rising edge, means act.** Nothing on the bus
+  holds it LOW: those six Slices, or a channel of the BSS138 shifter, lift it when
+  the controller does not drive it. So a controller that uses SYNC drives it LOW
+  before anything else, and a Slice ignores SYNC until it has seen it LOW.
+- **A Slice that waits for SYNC needs a time limit,** and its loop must run on while
+  it waits, so that it still sees a stop.
+
+No Slice's firmware uses either line today. The roles are those of the first
+description: INT is "driven by slice" to ask for attention, and SYNC "driven by
+loaf" to synchronise several Slices (Oberloier 2021, Table 3.2, p. 29; HardwareX
+15 (2023) e00467, Table 2, p. 10). That SYNC acts when HIGH comes from the
+dissertation's `pollSync`, which waits for the line "to be brought high" before
+it runs a command (section 3.2.6.2, p. 31).
+[RFC 0001](../../rfcs/0001-slice-interface-2/03-bus.md) says the same for Slice
+Interface 2, at 3.3 V (BUS-6 and BUS-7).
 
 ## Power
 
@@ -94,11 +120,16 @@ INT and SYNC. What is proposed, and why not to use them yet, is in
   with no diode. The buck of today's Slices has an
   [enable divider](formats.md#the-cores-5-v-buck) and stays off at 4 V. A board made
   from older files runs, and the USB port supplies it. The 4 V is calculated from
-  the diode drops, not measured. Every Slice does this but these ten
-  (main, 2026-12-24):
+  the diode drops, not measured. **So plug USB into a Slice only while the Loaf is
+  on, and unplug it before you switch the Loaf off**
+  ([Before you switch on](stacking.md#before-you-switch-on)). Every Slice feeds the bus but
+  these seventeen
+  (main, 2026-12-27):
   - Slice_TEMP_NANO_S2L, Slice_TEMP_NUCL_L4L, Slice_TEMP_NUCL_S4L and the four PRTO
     boards have a Schottky diode (D3) between +12V and the buck's input. A new Slice
     fits it too.
+  - Slice_BUCK, Slice_DCMT, Slice_IOAC, Slice_IOCT, Slice_RLHT, Slice_SERV and Slice_STEP have a
+    B340A in the same place.
   - Slice_STPC, Slice_TEMP_PICO_L4L and Slice_TEMP_PICO_S2L have a diode (D2)
     between +5V and the Pico's VSYS.
 - **A Slice with its own supply terminal** (motors, heaters, servos, field power)
@@ -116,9 +147,10 @@ INT and SYNC. What is proposed, and why not to use them yet, is in
 - Loaf_x004's supply range and total current, what each Slice draws, and why no Slice
   goes in or out with the Loaf powered, are in
   [Several Slices on one Loaf](stacking.md#power).
-- **Not defined:** the current one slot may draw. 39 of the 40 Slices record
-  their bus socket's part number, PPTC101LGBN-RC, whose maker rates it 3 A per
-  contact.
+- **There is no limit per slot, only the Loaf's total of 6 A**
+  ([Power](stacking.md#power)). 39 of the 40 Slices record their bus socket's part
+  number, PPTC101LGBN-RC, whose maker rates it 3 A per contact. +12V has two
+  contacts, which may not share the current evenly.
 
 ## Logic levels and pull-ups
 
@@ -127,20 +159,23 @@ INT and SYNC. What is proposed, and why not to use them yet, is in
   them through BSS138 level shifters (Q1–Q3) with 10 kΩ pull-ups to +5V (R4,
   R5, R6).
 - **A Slice fits no pull-ups on SDA and SCL.** The controller's side of the bus
-  provides them. A pull-up to +5V on a Slice would lift a 3.3 V controller's pins.
-- The bus level follows the controller:
-  - **A Raspberry Pi wired straight to the Loaf: 3.3 V.** A 5 V Nano is only sure
-    to read HIGH from 3.5 V (0.7 × VCC, ATmega328P datasheet, 2-wire serial
-    interface), so this stack has no margin.
-  - **A level shifter between the Pi and the Loaf: 5 V.** Nanos are in spec. Do
-    not fit a Slice that puts 3.3 V parts on the bus with no level translation
-    (the two listed below).
-  - Slice Interface 2 settles it: 3.3 V, with a translating buffer on every Slice
+  provides them. Each further pull-up takes from the current that a device can sink
+  ([The I²C bus](stacking.md#the-ic-bus)).
+- **SDA and SCL are at 5 V. A 3.3 V controller, such as a Raspberry Pi, joins them
+  through a level shifter.** That is the only supported wiring
+  ([how](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md)).
+  - **Do not wire a Pi straight to the Loaf.** A 5 V Nano is only sure to read HIGH
+    from 3.5 V (0.7 × VCC, ATmega328P datasheet, 2-wire serial interface), so 3.3 V
+    has no margin.
+  - Do not put 3.3 V parts on the bus with no level translation: the two Slices
+    listed below can.
+  - Slice Interface 2 differs: 3.3 V, with a translating buffer on every Slice
     ([RFC 0001](../../rfcs/0001-slice-interface-2/03-bus.md)).
 - What pulls SDA and SCL up today:
   - Ctrl_ESPT pulls them to +3.3V through 2.2 kΩ (R8, R9, behind solder
     jumpers JP3 and JP4, bridged by default) and adds an LTC4311 rise-time
-    accelerator (U2). Its ESP32 drives pins 3–4 with no level translation.
+    accelerator (U2). Its ESP32 drives pins 3–4 with no level translation. **That is
+    not the supported wiring.** The board is archived.
   - Slice_AOEM has four 4.7 kΩ pull-ups to +5V on each line, reaching the
     bus only when its open jumpers JP1 and JP2 are bridged to the bus side.
   - Slice_THRM_31855 (R8, R9) and Slice_THRM_31856 (R33, R34) have places for
@@ -160,11 +195,12 @@ INT and SYNC. What is proposed, and why not to use them yet, is in
   | Slice_IAQM | the BME280 and ENS160, on SCL and SDA, by default (JP1, JP2) | 4.7 kΩ | 0.70 mA |
   | Slice_THRM_31855, Slice_THRM_31856 | the 4-pin I²C connector, on SCL and SDA | 4.7 kΩ | 0.70 mA |
 
-  The load is 3.3 V over the resistor. How many such Slices a Loaf can take, with
-  each controller wiring, is in [The I²C bus](stacking.md#the-ic-bus).
+  The load is 3.3 V over the resistor. How many such Slices a Loaf can take is in
+  [The I²C bus](stacking.md#the-ic-bus).
 - Two Slices can put 3.3 V parts on the bus lines with no level translation: the
   Atlas carriers on Slice_ACAR_S2L and Slice_ACAR_L2L, when SW1 (or SW2) is at
-  `3V3 I2C`.
+  `3V3 I2C`. **Do not use that position on a 5 V bus.** The other one, `5V UART`,
+  needs firmware that answers on the bus. Today there is only a bench sketch.
 - No Slice pulls INT up on the bus side by default. Slice_STPC (R19, JP22) and
   the four Nucleo and Pico templates (R9, JP5) have 10 kΩ to +5V behind a solder
   jumper that is open by default.
@@ -172,7 +208,8 @@ INT and SYNC. What is proposed, and why not to use them yet, is in
   - with the bus SDA and SCL, +5V and ground: Slice_HEAT, Slice_IAQM,
     Slice_LVAI and Slice_RLAY;
   - with the bus SDA and SCL, +3V3 and ground: Slice_ACAR_L2L and
-    Slice_ACAR_S2L;
+    Slice_ACAR_S2L. **Do not plug a 3.3 V device in there: its lines would be at
+    5 V**;
   - with +3V3, ground, and a translated copy of the bus: Slice_THRM_31855
     (through U9) and Slice_THRM_31856 (through U10).
   A device plugged in there is on the slot bus. **Not defined:** what may be
@@ -209,7 +246,8 @@ and boot rules in [E-stop Input](firmware.md#e-stop-input).
 - A relay that loses its coil supply closes its normally closed (NC) contact.
   On Slice_RLAY, the one Slice with NC contacts on its terminals, a stop cuts
   the supply of all four coils (U2, Q6 and Q5), as does a loss of power: a load
-  wired to NO turns off, and a load wired to NC turns on.
+  wired to NO turns off, and a load wired to NC turns on. **So wire a load that
+  must stop on an e-stop to NO, never to NC.**
 
 ## Addressing
 

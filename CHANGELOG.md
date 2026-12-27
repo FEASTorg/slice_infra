@@ -10,8 +10,33 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- `spec/slice/firmware.md`: the status LED of Slice_ACAR_S2L and Slice_ACAR_L2L is on D12, not on D5.
+
+### Added
+
+- `spec/slice/slice-interface-1.md` says how INT and SYNC are driven: a Slice only pulls INT low, the
+  controller's side pulls it up, and only the controller drives SYNC, which rests low (#174).
+- `spec/slice/firmware.md`: the status LED is red and amber in turn when a stop has not cut the power,
+  as Slice_SERV shows it.
+- `spec/slice/stacking.md` names the known limit of the stop: one buffer chip stuck at run defeats it,
+  and the sketch does not see that. The boards are not certified safety equipment.
+- Four safety rules in `spec/slice/`, each where it is needed: nothing that heats or moves a load on a
+  Nano's D13 or D1, and 430 ohm where another output meets D13; a load that must stop on NO, never NC;
+  USB only while the Loaf is on; try the stop before each run.
+- `spec/slice/firmware.md` has a rule for the twelve Slices that heat, move or switch a load: a stop
+  cuts their outputs in hardware, and they go off by themselves after 10 s without a message. A
+  controller may set another time, up to 60 s.
+
 ### Changed
 
+- Slice_HEAT's default address is 22 (0x16), it was 6, and Slice_VCDC's is 17 (0x11), it was 18. The
+  address table has Atlas Scientific's DO OEM module, 0x67, which collides with an EZO-PMP.
+- The 5 V bus through a level shifter is the only supported wiring for a 3.3 V controller. It was one of
+  two in Slice Interface 1, and proposed in `spec/slice/stacking.md`.
+- There is no limit per slot, only the 6 A of a Loaf and its chain. `spec/slice/stacking.md` had
+  proposed 3 A, and Slice Interface 1 called it not defined.
 - `templates/docs-pipeline.yml` and `templates/release.yml` call the reusable workflows at `@v1.22.0`.
 
 ---

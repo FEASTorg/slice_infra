@@ -10,6 +10,12 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+---
+
+## v1.22.0 — 2026-12-27
+
+A repo with several boards can build their docs outputs. Nothing a board runs has changed since v1.21.33.
+
 ### Added
 
 - `kibot-docs.yml` builds renders, PDFs and iBoMs for a list of boards, laid out as a Pages site, with

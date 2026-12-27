@@ -10,6 +10,12 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+---
+
+## v1.21.33 — 2026-12-26
+
+The board check asks for the licence texts, and Slice_FPSG's new resistors have placement rows.
+
 ### Added
 
 - `validate_board.py` fails a board without `LICENSE` or `LICENSING.md`, or without the text in

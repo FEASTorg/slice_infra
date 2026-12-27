@@ -12,8 +12,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Changed
 
-- `CITATION.md` ties nine repos to their OSF pages by identical files, and says how Slice_RLHT and
-  Slice_ACAR_S2L are tied to theirs (#176).
+- `CITATION.md` ties nine repos to their OSF pages by identical files, and says how Slice_RLHT,
+  Slice_ACAR_S2L and Slice_ACAR_L2L are tied to theirs (#176).
 - `data/pin-sizes.csv`: the pins of Phoenix Contact 1719215, J2 of Slice_GDHB and Slice_VCDC.
 - `spec/slice/front-panel.md`: Slice_GDHB and Slice_VCDC fit under the lid with that terminal, and
   notch the panel for its wires.

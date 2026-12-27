@@ -14,6 +14,7 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 - `validate_board.py` fails a board without `LICENSE` or `LICENSING.md`, or without the text in
   `LICENSES/` of a licence that `LICENSING.md` or the manifest names (#10).
+- Placement rows for the 47 M (C407394) and 470 ohm (C17710) resistors of Slice_FPSG.
 
 ### Changed
 

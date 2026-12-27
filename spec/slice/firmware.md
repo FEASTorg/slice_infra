@@ -227,8 +227,8 @@ rules:
 - **A stop cuts the outputs in hardware,** without the sketch. All twelve boards on main do
   ([E-stop Polarity](#e-stop-polarity)). Boards made from older files may not. One stuck chip
   defeats it: [What a stop cannot do](stacking.md#what-a-stop-cannot-do).
-- **The outputs go off by themselves 10 s after the controller's last message.** A controller
-  that has crashed must not leave a heater on.
+- **The outputs go off by themselves 10 s after the controller's last command or keep-alive.** A
+  controller that has crashed must not leave a heater on.
 
 For the second rule:
 
@@ -236,19 +236,26 @@ For the second rule:
   with the first such command that the Slice accepts. A target for a closed loop counts as on, also
   while the loop gives no output. Nothing has to arm it. Everything off, by the controller or by a
   stop, ends it: a silent bus is then no fault.
-- **Any valid message to this Slice restarts it,** also a status query. The Slice cannot tell who sent
-  it. So a second reader on the bus, such as a logger, keeps a heater on after the controller has
-  died. Let only the controller talk to these Slices.
+- **Only a command to this Slice or a keep-alive restarts it.** A command is one that can switch, move
+  or heat something. One that the Slice refuses does not count. A setting, such as a gain, or clearing
+  a trip is not one.
+- **The keep-alive is `SET_WATCHDOG`, sent again.** It carries the time in ms, so send the time you want
+  each time: 10000 for the default. While nothing is on it only stores the time, until the
+  Slice restarts. A time over 60000 is refused and changes nothing.
+- **Reading never restarts it:** no status query, no bare read, no bus scan. So a logger, or ten of
+  them, cannot keep a heater on after the controller has died.
 - **What a person types over USB is not timed.** It starts no clock, and it does not restart a running
   one.
 - **When the clock runs out, every output of the Slice goes off,** also one that was typed on. The
   trip latches: the outputs stay off until it is cleared, and clearing starts nothing
   ([Command Watchdog](#command-watchdog)). The status LED is amber.
-- **A heater that runs for days needs a controller that talks for days.** One status query a second is
-  enough. A job without a controller is started over USB.
+- **A heater that runs for days needs a controller that talks for days.** One keep-alive every 2.5 s is
+  enough. A controller that only polls loses the output after 10 s, which is the safe side. A job
+  without a controller is started over USB.
 - **10 s is the default, and a controller may set another time** with `SET_WATCHDOG`, up to 60 s.
-  0 does not switch the timer off: it puts the 10 s back. At the bench a typed command may still
-  switch it off, as `WDOG=0` does on Slice_DCMT and Slice_RLHT.
+  Send the keep-alive at least four times in that time. 0 does not switch the timer off: it puts the
+  10 s back. At the bench a typed command may still switch it off, as `WDOG=0` does on Slice_DCMT and
+  Slice_RLHT.
 
 Why 10 s: at 5 s, a rig that asks every 2.5 s lost its heater to one late message.
 
@@ -276,26 +283,45 @@ Plan the machine so that this state is safe.
 **What it costs on the bus** (calculated). A keep-alive is 8 bytes: the address, type, opcode and
 length, three bytes of data and the CRC, as in the lease form of `SET_WATCHDOG`. That is 74 clocks
 with the start and the stop: about 0.75 ms at 100 kHz, and 1.5 ms at the 50 kHz that
-[stacking](stacking.md#the-ic-bus) recommends. A status query, with its reply of 31 bytes, takes
-about 7 ms at 50 kHz. A controller that polls anyway needs no keep-alive.
+[stacking](stacking.md#the-ic-bus) recommends.
 
-| Each Slice gets a message | Eight Slices, keep-alives, 50 kHz | Eight Slices, status queries, 50 kHz | Messages in a row that can be lost |
-| --- | --- | --- | --- |
-| every 1 s | 1.2 % of the bus | 5.5 % | 8 |
-| every 2.5 s | 0.5 % | 2.2 % | 2 |
+| Each Slice gets a keep-alive | Eight Slices at 50 kHz | Keep-alives in a row that can be lost |
+| --- | --- | --- |
+| every 1 s | 1.2 % of the bus | 8 |
+| every 2.5 s | 0.5 % | 2 |
 
-**Not yet met.** Only Slice_DCMT and Slice_RLHT have the timer, for their G1 and G2 boards, and it
-is off until a controller arms it. Once armed, it also differs from this rule: it runs on through a
-stop and while everything is off, and a line typed over USB restarts it, unless the controller armed
-it with the lease form. Slice_HEAT takes targets over the bus and has no timer: when the
-controller dies it goes on heating. The other nine take no command that switches a load over the
-bus today. They need the timer before they do.
+Polls come on top, and keep nothing on. A status query, with its reply of 31 bytes, takes about 7 ms at
+50 kHz: 5.5 % of the bus for eight Slices once a second.
+
+**Not yet met.** Nothing changes on a board until its firmware does. Only Slice_DCMT and Slice_RLHT
+have the timer, for their G1 and G2 boards, and it is off until a controller arms it. What restarts
+it then depends on how it was armed:
+
+- **With the lease form** and `BREAD_WATCHDOG_FLAG_COMMANDS_ONLY`: only commands that move or heat, and
+  `SET_WATCHDOG`. That is what this rule asks, except that a refused command still counts. Send the
+  flag with every keep-alive: the two-byte form, or a typed `WDOG=`, goes back to the next line.
+- **Without the flag:** also every other valid message to the Slice, status queries, bare reads and
+  lines typed over USB. A logger then keeps a heater on.
+
+Either way it runs on through a stop and while everything is off. **Today `SET_WATCHDOG` with 0 switches
+it off on these two, over the bus as well.** Never send 0 to them as a keep-alive.
+
+Slice_HEAT takes targets over the bus and has no timer: when the controller dies it goes on heating.
+The other nine take no command that switches a load over the bus today. They need the timer before
+they do.
 
 ## Command Watchdog
 
 The timer and trip latch behave the same in every Slice: a trip latches until
 cleared, and clearing resumes nothing. What refreshes the watchdog is defined
-in the contracts (`bread_watchdog.h`). The trip action is per family.
+in the contracts (`bread_watchdog.h`), which do not have
+[the rule above](#a-slice-that-heats-moves-or-switches-a-load) yet. The trip action is per family.
+
+**A timer that is always on takes away a sign of a reboot.** Today a controller that armed the timer
+sees a reboot when `GET_WATCHDOG` says "disarmed"
+([controller compatibility](https://github.com/feastorg/bread-crumbs-contracts/blob/main/docs/controller-compatibility.md)).
+Without that, a controller needs another sign, so that it does not take a restarted Slice for one that
+still runs its commands. It is part of the same change to the contracts.
 
 ## Serial Console
 

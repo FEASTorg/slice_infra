@@ -26,8 +26,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
   Nano's D13 or D1, and 430 ohm where another output meets D13; a load that must stop on NO, never NC;
   USB only while the Loaf is on; try the stop before each run.
 - `spec/slice/firmware.md` has a rule for the twelve Slices that heat, move or switch a load: a stop
-  cuts their outputs in hardware, and they go off by themselves after 10 s without a message. A
-  controller may set another time, up to 60 s.
+  cuts their outputs in hardware, and they go off by themselves after 10 s without a command or a
+  keep-alive. Reading and refused commands do not count. A controller may set another time, up to 60 s.
 - `validate_board.py` warns when a board's `.gitignore` lacks a line of `templates/gitignore`, and when the repo
   tracks a file that the template or its own `.gitignore` ignores. It never fails a board, skips `archive/`, and
   leaves alone what a `!path` line takes back in.

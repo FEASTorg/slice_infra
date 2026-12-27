@@ -12,7 +12,8 @@ marked **Not yet met**, which names the boards and libraries that fall short.
 
 ## Status LED
 
-A Slice with the BREADS status LED (one WS2812B on D5) shows:
+A Slice with the BREADS status LED (one WS2812B on D5, on Slice_ACAR_S2L and Slice_ACAR_L2L on D12)
+shows:
 
 | State | Colour |
 | --- | --- |

@@ -10,6 +10,10 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- `spec/slice/firmware.md`: the status LED of Slice_ACAR_S2L and Slice_ACAR_L2L is on D12, not on D5.
+
 ### Added
 
 - `spec/slice/slice-interface-1.md` says how INT and SYNC are driven: a Slice only pulls INT low, the

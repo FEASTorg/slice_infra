@@ -334,10 +334,22 @@ still runs its commands. It is part of the same change to the contracts.
 - **Nothing sent before a hold ended acts after it, except an `OFF` (next rule).** A
   hold is a stop, a latched fault or a watchdog trip. A command sent without its line end stays in the
   buffer through a hold, and the next line end then runs it: relays closed and
-  motors turned that way in simulation. So when a hold ends, every byte received
-  before that moment is stale, whether the firmware has read it or it still waits
-  in the receive buffer. A line with a stale byte is refused, with an answer that
-  says to send it again. Clearing the line in hand at the stop is not enough.
+  motors turned that way in simulation. A line with a stale byte is refused, with an
+  answer that says to send it again. Clearing the line in hand at the stop is not
+  enough. Which bytes are stale, whether the firmware has read them or they still
+  wait in the receive buffer:
+  - **When a hold begins, every byte received before that moment.** No clear and no
+    release makes such a byte good again.
+    A further fault that latches while one is held counts as a hold that begins.
+  - **When a hold ends, every byte received before that moment too,** with one
+    exception: the lines behind a clear that was typed on the same serial link, such
+    as `WDCLEAR`. The clear counts only if all of its bytes came after the hold began
+    (below), so the lines behind it did too, and were sent to follow it. So a typed
+    clear marks nothing as stale. It ends only its own hold: if another hold is on, or
+    one begins or ends before such a line runs, that line is judged by that hold.
+  - A release of the e-stop and a clear over I2C are no exception.
+  - What counts is when a byte arrives. So a script must not send a clear as a routine:
+    it would clear a hold that nobody has looked at, and the lines behind it would run.
 - **An `OFF` always counts.** An `OFF` is a complete, valid command that can only take
   outputs to the state an e-stop gives them, such as `OFF`, `OFF 3` or `SET 2 OFF`.
   It is the one exception to the rule above: it is obeyed even when it is stale, and
@@ -373,13 +385,13 @@ still runs its commands. It is part of the same change to the contracts.
   command. With two command links, the command received last counts, whichever
   link it came over, except an `OFF`, which always counts.
 
-Strict parsing and one line per pass are true in both Slices
+Strict parsing and one line per pass are true in Slice_DCMT and Slice_RLHT
 (Slice_DCMT#60 and #49, Slice_RLHT#51 and #39). The second rule is not yet:
 some commands are still implemented separately for serial and CRUMBS
 ([feastorg/.github#3](https://github.com/feastorg/.github/issues/3)).
 
 **Not yet met by every Slice.** Who follows the rules on holds, `OFF`, cut lines and a
-full receive buffer, on main at 2026-12-24: Slice_BUCK, Slice_HEAT, Slice_LEPD,
+full receive buffer, on main at 2026-12-27: Slice_BUCK, Slice_DCMT, Slice_HEAT, Slice_LEPD,
 Slice_RLAY, Slice_RLHT, Slice_SERV and Slice_STEP, with one gap: Slice_LEPD, Slice_RLAY,
 Slice_SERV and Slice_STEP take a setting or a query that was begun before a stop and
 ends during it. It moves nothing.
@@ -389,10 +401,10 @@ ends during it. It moves nothing.
   after a cut, or during a `3` move.
 - Two `OFF`s on one line, also with a damaged line end between them, as in
   `OFF 1;OFF 2`: Slice_HEAT turns both heaters off, Slice_SERV stops all servos and
-  Slice_RLAY opens each relay they name. On Slice_BUCK, Slice_LEPD and Slice_STEP an
-  `OFF` always means all.
+  Slice_RLAY opens each relay they name. On Slice_BUCK, Slice_DCMT, Slice_LEPD and
+  Slice_STEP an `OFF` always means all.
 - An `OFF` with a command behind it on the same line, such as `OFF 1;1,60,0`, is
-  refused with an error, on Slice_BUCK with the help text. Send it again.
+  refused with an error, on Slice_BUCK and Slice_DCMT with the help text. Send it again.
 - Slice_BUCK also takes CR alone as a line end. On the others no line ends with it.
 
 **Slice_RLHT's** `OFF` turns both heaters off in either mode. `R1TEMP=0`, `R2TEMP=0`,
@@ -401,16 +413,13 @@ off one heater, and only in their own mode. `MODE=CLOSED_LOOP` turns the heaters
 from open loop. Two of the six on one line turn both heaters off, whatever stands between
 them, as in `R1TEMP=0;R2TEMP=0` or `OFF;R2TEMP=0`. To turn both off, send `OFF`.
 
-**Slice_DCMT follows none of them** (main at 2026-12-24, 358f306):
-
-- It has no `OFF`. `BRAKE1=1` and `BRAKE2=1` come nearest, for one motor each, and are
-  refused behind half a cut line.
-- It runs a line that was begun before a hold ended. During the hold itself it refuses
-  what could move a motor.
-- It does not notice a full receive buffer: what is left can join up into a command.
-- Half a line waits for its end for ever.
-- Of a line over 63 characters it runs the first 63, and of a line with a zero byte the
-  part before it, without saying so.
+**Slice_DCMT's** `OFF` brakes both motors in every mode, as a press of the e-stop does. It takes
+no motor number: `OFF 1` is no command. The brakes stay on until they are released.
+`BRAKE1=1`, `M1PWM=0` and a setpoint of 0 are no `OFF`: they count only in a whole, new
+line. A full receive buffer brakes both motors too, also those that a controller drives over
+I2C. `OFF` is no hold: a controller can release the brakes and drive again. That is for its G1
+and G2 boards, since [Slice_DCMT#189](https://github.com/feastorg/Slice_DCMT/pull/189). It has not
+run on hardware.
 
 Three sketches take serial lines but switch no output: Slice_LVAI, Slice_THRM_31855 and
 Slice_VCDC. None of the three refuses a half-sent line or drops one that stops, and only

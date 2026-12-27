@@ -10,9 +10,20 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+---
+
+## v1.23.0 — 2026-12-27
+
+The board check warns when a repo tracks generated files or its `.gitignore` lacks lines of the template, and
+three more JLC parts have placement rows. Nothing that a board builds has changed since v1.22.0.
+
 ### Fixed
 
 - `spec/slice/firmware.md`: the status LED of Slice_ACAR_S2L and Slice_ACAR_L2L is on D12, not on D5.
+- `spec/slice/firmware.md`: Slice_DCMT follows the serial rules since its #189. Lines sent right behind a typed
+  clear, such as `WDCLEAR`, are not stale; bytes from before the hold began always are.
+- `spec/slice/formats.md` and `spec/slice/slice-interface-1.md` name the seven more Slices that have the diode
+  before the 5 V buck.
 
 ### Added
 

@@ -106,10 +106,11 @@ testing page of Slice_TEMP_NANO_S2L has the step that measures the peak.
    a large capacitor keeps EN up after the bus has gone, and U1 then does not start softly.
 
 **Which boards have it.** All 40 Slices have the divider on main since 2026-12-24. The diode is on
-Slice_TEMP_NANO_S2L, both Nucleo templates and the four PRTO boards only. A board made from older
-files has neither. With the power off, U1's pin 2 then reads 0 Ω to +12V. With the divider it reads
-tens of kΩ, up to 100 kΩ. **If any Slice on the Loaf lacks the divider, unplug USB from every Slice
-before you switch the Loaf off, and plug it in again only when the Loaf is on.**
+14 of them: Slice_TEMP_NANO_S2L, both Nucleo templates, the four PRTO boards, and since 2026-12-27
+Slice_BUCK, Slice_DCMT, Slice_IOAC, Slice_IOCT, Slice_RLHT, Slice_SERV and Slice_STEP. A board made
+from older files has neither. With the power off, U1's pin 2 then reads 0 Ω to +12V. With the
+divider it reads tens of kΩ, up to 100 kΩ. **If any Slice on the Loaf lacks the divider, unplug USB
+from every Slice before you switch the Loaf off, and plug it in again only when the Loaf is on.**
 
 ## Exceptions
 

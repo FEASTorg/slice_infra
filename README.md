@@ -8,7 +8,7 @@ infrastructure for BREADS-compatible hardware repos.
 - **`schemas/`** — JSON Schemas for manifest validation (machine-readable)
 - **`templates/`** — Copy-paste manifest templates for new repos
 - **`.github/workflows/`** — Reusable CI workflows (KiBot, docs deployment, manifest validation)
-- **`kibot/`** — The KiBot config [`kibot-docs.yml`](.github/workflows/kibot-docs.yml) runs
+- **`kibot/`** — The KiBot configs the reusable workflows run themselves: [`kibot-docs.yml`](.github/workflows/kibot-docs.yml)'s and `build-case.yml`'s
 - **`scripts/`** — Build and validation helper scripts
 - **`data/`** — Tables the scripts read: `jlc-placement.csv`, JLC's rotation and origin per part, `pin-sizes.csv`, the pins of parts with leads ([`docs/jlc-ordering.md`](docs/jlc-ordering.md)), and `kicad-stock-libraries.txt`, the libraries KiCad ships
 - **`vendor/`** — Third-party code kept as delivered, each with its licence and source

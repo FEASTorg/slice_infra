@@ -161,7 +161,8 @@ class Config(unittest.TestCase):
         for output in self.config["outputs"]:
             if output["name"] != "interactive_bom":
                 with self.subTest(output=output["name"]):
-                    self.assertEqual(output["options"], theirs[output["name"]]["options"])
+                    same = theirs[output["name"]]
+                    self.assertEqual((output["type"], output["options"]), (same["type"], same["options"]))
 
 
 if __name__ == "__main__":

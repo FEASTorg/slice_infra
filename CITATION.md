@@ -4,9 +4,9 @@ BREAD began as an open-source hardware project published on the Open Science
 Framework (OSF) by Shane Oberloier, Nicholas G. Whisman, Finn Hafting and
 Joshua M. Pearce. The Slices and Loaves in `feastorg` continue those designs.
 
-This page is the master citation for every BREADS-compatible repo. Each Slice
-or Loaf README links its own OSF page, if it has one, and points here for the
-rest.
+This page is the master citation for every BREADS-compatible repo. The
+[table below](#osf-project) links each Slice and Loaf to its OSF page, if it
+has one.
 
 ## How to cite BREAD
 
@@ -79,8 +79,10 @@ file history, imported with its OSF dates.
 
 Slice_RLHT shares no identical file with pf6gy. It is tied by its four
 `archive/hw_archive/osf_*` snapshots, whose dates are dates of pf6gy's file
-versions. Every other row is matched by title only. LOAF_ESPC on OSF is
-Ctrl_ESPT here (named Loaf_ESPT until 2026-11-27).
+versions. Slice_ACAR_S2L shares no file with zbg98 either; its README says its
+circuit was re-entered from that board. The other rows with a repo are matched
+by title only. LOAF_ESPC on OSF is Ctrl_ESPT here (named Loaf_ESPT until
+2026-11-27).
 
 Slices not in the table have no OSF page that we know of. Other people have
 published BREAD Slices on OSF as separate projects that u2h4g does not link;

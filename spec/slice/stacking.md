@@ -256,10 +256,9 @@ injure someone.
 
 ## INT and SYNC
 
-Do not use them yet. No Slice's firmware does, no pull-up is active, and on the 34 Nano Slices they
-go to D3 and D4 with no series resistor. Two outputs that drive against each other could pass about
-100 mA (estimated); an ATmega328P pin is rated 40 mA.
+The rule is in [Slice Interface 1](slice-interface-1.md#int-and-sync): a Slice only pulls INT LOW, the
+controller's side pulls it up, and only the controller drives SYNC.
 
-**Proposed** ([#174](https://github.com/feastorg/bread-infra/issues/174)): INT is active LOW, and a
-Slice only pulls it LOW or releases it. SYNC is driven only by the controller. The controller's side
-fits one 10 kΩ pull-up on INT.
+Nothing uses them yet, and nothing pulls INT up by default. On the 34 Nano Slices both go to D3 and D4
+with no series resistor. **A sketch that breaks the rule can damage a pin:** two outputs that drive
+against each other could pass about 100 mA (estimated), and an ATmega328P pin is rated 40 mA.

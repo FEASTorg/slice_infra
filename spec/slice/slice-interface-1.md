@@ -75,9 +75,35 @@ A Slice's microcontroller joins pins 3, 4, 7 and 8 in one of three ways:
   Slice_TEMP_NUCL_L4L, Slice_TEMP_NUCL_S4L, Slice_TEMP_PICO_L4L and
   Slice_TEMP_PICO_S2L (jumpers on the bus side).
 
-**Not defined:** which of pins 6–8 a Slice must connect, and the timing of
-INT and SYNC. What is proposed, and why not to use them yet, is in
-[INT and SYNC](stacking.md#int-and-sync).
+**Not defined:** which of pins 6–8 a Slice must connect, and how long a pulse
+on INT or SYNC lasts.
+
+### INT and SYNC
+
+- **INT is active LOW. A Slice only pulls it LOW or releases it.** It never
+  drives INT HIGH: another Slice may pull it LOW at that moment. On a Nano, write
+  the pin LOW once and switch it between output and input, with no pull-up.
+- **The controller's side pulls INT up, with one resistor:** 10 kΩ to +5V. A
+  channel of the BSS138 shifter board has that resistor on its 5 V side.
+  No Slice fits one on the bus side, and a Slice that has one behind a jumper
+  leaves it open. Six Slices pull INT and SYNC up to 3.3 V behind a PCA9306
+  ([below](#logic-levels-and-pull-ups)).
+- **Only the controller drives SYNC.** A Slice never makes it an output.
+- **SYNC rests LOW. HIGH, or its rising edge, means act.** Nothing on the bus
+  holds it LOW: those six Slices, or a channel of the BSS138 shifter, lift it when
+  the controller does not drive it. So a controller that uses SYNC drives it LOW
+  before anything else, and a Slice ignores SYNC until it has seen it LOW.
+- **A Slice that waits for SYNC needs a time limit,** and its loop must run on while
+  it waits, so that it still sees a stop.
+
+No Slice's firmware uses either line today. The roles are those of the first
+description: INT is "driven by slice" to ask for attention, and SYNC "driven by
+loaf" to synchronise several Slices (Oberloier 2021, Table 3.2, p. 29; HardwareX
+15 (2023) e00467, Table 2, p. 10). That SYNC acts when HIGH comes from the
+dissertation's `pollSync`, which waits for the line "to be brought high" before
+it runs a command (section 3.2.6.2, p. 31).
+[RFC 0001](../../rfcs/0001-slice-interface-2/03-bus.md) says the same for Slice
+Interface 2, at 3.3 V (BUS-6 and BUS-7).
 
 ## Power
 

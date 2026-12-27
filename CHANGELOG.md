@@ -12,6 +12,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Added
 
+- `spec/slice/slice-interface-1.md` says how INT and SYNC are driven: a Slice only pulls INT low, the
+  controller's side pulls it up, and only the controller drives SYNC, which rests low (#174).
 - `spec/slice/firmware.md`: the status LED is red and amber in turn when a stop has not cut the power,
   as Slice_SERV shows it.
 - `spec/slice/stacking.md` names the known limit of the stop: one buffer chip stuck at run defeats it,

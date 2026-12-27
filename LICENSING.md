@@ -40,7 +40,7 @@ This project contains both software and hardware components, which are licensed 
 
 For purposes of this project, "Contribution" means any work of authorship, including modifications or additions to existing work, that is intentionally submitted for inclusion. "Submitted" means any form of communication sent to the project maintainers, including but not limited to pull requests, patches, commits, issues, or electronic communications, excluding communications conspicuously marked "Not a Contribution."
 
-Except for third-party files, and unless you explicitly state otherwise, any Contribution you submit shall be licensed under the applicable license(s) described above, without any additional terms or conditions. By submitting a Contribution, you represent that you have the right to license it under these terms.
+Except for third-party files, and unless you explicitly state otherwise, any Contribution you submit shall be licensed under the applicable license(s) described above, without any additional terms or conditions. By submitting a Contribution, you represent that you have the right to license it under these terms or, for a third-party file, that its own terms allow it to be included here.
 
 ## Patent Notice
 

@@ -63,7 +63,9 @@ Its root, `kibot/` and every page the board's old docs site had redirect to the 
 page on feastorg.github.io. Nothing is committed back to the board's `main`.
 
 Board repos also need [`templates/hardware.Makefile`](templates/hardware.Makefile) at
-`hardware/Makefile`, and [`templates/gitignore`](templates/gitignore) at `.gitignore`.
+`hardware/Makefile`, [`templates/gitignore`](templates/gitignore) at `.gitignore`, and
+[`templates/dependabot.yml`](templates/dependabot.yml) at `.github/dependabot.yml`, for a weekly
+PR that takes a newer bread-infra release.
 A Slice's `README.md` starts from [`templates/slice-README.md`](templates/slice-README.md).
 A Slice takes [`templates/BREAD_Slice.kicad_dru`](templates/BREAD_Slice.kicad_dru) at
 `hardware/BREAD_Slice.kicad_dru`, so DRC passes over the bus socket's silk at the bus edge;

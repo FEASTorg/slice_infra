@@ -126,7 +126,8 @@ jobs:
 
       - name: Format check
         run: |
-          uv run --no-project --with pyyaml python3 _bread-infra/scripts/case_findings.py board \
+          uv run --locked --no-dev --project _bread-infra \
+            python _bread-infra/scripts/case_findings.py board \
             --out findings.json --geometry geometry.json
 
       - name: Build case

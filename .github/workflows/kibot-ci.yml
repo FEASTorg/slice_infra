@@ -150,18 +150,7 @@ jobs:
       - name: Generate PCB Fab Files (with retry)
         run: |
           export KMLIB_LOCAL="$GITHUB_WORKSPACE/$MASTER_LIB/kmlib-local"
-          for i in 1 2 3; do
-            if make -C hardware/ pcb_fab; then
-              echo "Success on attempt $i"
-              break
-            elif [ $i -eq 3 ]; then
-              echo "Failed after 3 attempts"
-              exit 1
-            else
-              echo "Attempt $i failed, retrying in 10s..."
-              sleep 10
-            fi
-          done
+          _bread-infra/scripts/retry.sh 3 10 make -C hardware/ pcb_fab
 
       - name: Upload KiBot outputs
         uses: actions/upload-artifact@v4

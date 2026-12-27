@@ -1,0 +1,20 @@
+# Copy to .github/dependabot.yml in a board repo.
+#
+# A weekly PR takes a newer bread-infra release, and any newer version of the other actions the workflows use.
+# Dependabot waits 3 days by default before it proposes a release, so it may not be the latest one.
+# It changes only `uses:` lines: an input that names a bread-infra ref, such as schema_ref, is changed by hand.
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "ci"
+      include: "scope"

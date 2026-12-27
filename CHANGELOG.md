@@ -26,6 +26,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Changed
 
+- Slice_HEAT's default address is 22 (0x16), it was 6, and Slice_VCDC's is 17 (0x11), it was 18. The
+  address table has Atlas Scientific's DO OEM module, 0x67, which collides with an EZO-PMP.
 - The 5 V bus through a level shifter is the only supported wiring for a 3.3 V controller. It was one of
   two in Slice Interface 1, and proposed in `spec/slice/stacking.md`.
 - There is no limit per slot, only the 6 A of a Loaf and its chain. `spec/slice/stacking.md` had

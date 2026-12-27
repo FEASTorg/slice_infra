@@ -102,33 +102,35 @@ whose maker rates each at 3 A.
 
 ## Addresses
 
-Two devices with one address answer together, and the reply is wrong. These are the addresses on
-main (firmware's `I2C_ADR`, the parts' straps, Atlas Scientific's data sheets):
+Two devices with one address answer together, and the reply is wrong. These are the defaults
+(firmware's `I2C_ADR`, the parts' straps, Atlas Scientific's data sheets):
 
 | Address | Device | Note |
 | --- | --- | --- |
-| 6 (0x06) | Slice_HEAT | in 0x04-0x07, which I²C reserves for high-speed mode |
-| 18 (0x12) | Slice_THRM_31855 **and** Slice_VCDC | **collide:** change one before both share a Loaf |
+| 17 (0x11) | Slice_VCDC | new default. **Firmware from before it answers at 18** |
+| 18 (0x12) | Slice_THRM_31855 | collides with a Slice_VCDC that has older firmware |
 | 19 (0x13) | Slice_RLHT | G1 and G2 boards; no firmware for G3 yet |
 | 20 (0x14) | Slice_STEP | its reply holds no data, and no bus command reaches a motor |
 | 21 (0x15) | Slice_DCMT | |
+| 22 (0x16) | Slice_HEAT | new default. **Firmware from before it answers at 6 (0x06),** which I²C reserves, so a bus scan may skip it |
 | 23 (0x17) | Slice_LVAI | acknowledges, sends no data |
 | 0x52, 0x77 | Slice_IAQM's ENS160 and BME280 | on the slot bus as delivered (JP1, JP2 at 1-2). **Two Slice_IAQM collide:** set JP1 and JP2 to 2-3 |
-| 0x61 to 0x6F, 0x70 | EZO circuits on Slice_ACAR_S2L and Slice_ACAR_L2L | below. Two of one kind collide: give each its own address with `I2C,n` first |
-| 0x64, 0x65, 0x66 | OEM modules on Slice_AOEM: EC, pH, ORP | on the slot bus only with JP1 and JP2 at BUS, which is not the delivered state. **EC collides with an EZO-EC, ORP with an EZO-RTD.** I have not checked the DO module's address |
+| 0x61 to 0x6F, 0x70 | EZO circuits on Slice_ACAR_S2L and Slice_ACAR_L2L | on the slot bus only at `3V3 I2C`, which a 5 V bus rules out. Two of one kind collide: give each its own address with `I2C,n` first |
+| 0x64, 0x65, 0x66, 0x67 | OEM modules on Slice_AOEM: EC, pH, ORP, DO | on the slot bus only with JP1 and JP2 at BUS, which is not the delivered state. **EC collides with an EZO-EC, ORP with an EZO-RTD, DO with an EZO-PMP** |
 
 EZO defaults: DO 0x61, ORP 0x62, pH 0x63, EC 0x64, RTD 0x66, PMP 0x67, FLO 0x68, CO2 0x69, PRS 0x6A,
 O2 0x6C, PMP-L 0x6D, HUM 0x6F, RGB 0x70.
 
 **The Loaf cannot reach every Slice.** The sketches of Slice_BUCK, Slice_LEPD, Slice_RLAY,
-Slice_SERV and Slice_THRM_31856 work over USB only and never join the bus. The other 28 Slices
-have no firmware on main, and so no address.
+Slice_SERV and Slice_THRM_31856 work over USB only and never join the bus. The same goes for the bench
+test sketches of 21 more Slices: none has an address. Slice_FPSG, Slice_STPC and the five templates
+have no firmware on main.
 
 To change an address, edit `I2C_ADR` in the sketch. In Slice_DCMT, Slice_RLHT and Slice_THRM_31855
 a build flag, `-DI2C_ADR=<n>`, does it too.
 
-22 (0x16) and 17 (0x11) are free today: use them if you move Slice_HEAT or Slice_VCDC, as their
-READMEs describe. **Proposed:** make them the new defaults.
+**A controller that still uses the old numbers does not find a Slice with the new firmware.** Change both
+together, and check with a bus scan.
 
 ## The I²C bus
 
@@ -169,8 +171,8 @@ No slot has a reset line, and an e-stop resets nothing. What a controller should
 1. After three failed transfers in a row, send nine clocks on SCL and a stop condition. That frees an
    SDA held LOW.
 2. If it still fails, report it, and treat every Slice as out of reach.
-3. A held SCL clears only when the Slice that holds it resets. The 12 Slices with firmware have a
-   hardware watchdog of 250 ms to 1 s. Wait 2 s and try again.
+3. A held SCL clears only when the Slice that holds it resets. Every sketch has a hardware
+   watchdog of 250 ms to 1 s, but Slice_IAQM's has 4 s. Wait 5 s and try again.
 4. Then ask for the Loaf's power to be switched off and on.
 
 ### One dead Slice stops the bus

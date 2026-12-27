@@ -10,6 +10,11 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+### Added
+
+- `spec/slice/firmware.md` has a rule for the twelve Slices that heat, move or switch a load: a stop
+  cuts their outputs in hardware, and they go off by themselves after about 5 s without a message.
+
 ### Changed
 
 - `templates/docs-pipeline.yml` and `templates/release.yml` call the reusable workflows at `@v1.22.0`.

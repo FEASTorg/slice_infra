@@ -134,7 +134,8 @@ pull-up or drives the pin, or a G2 Slice_DCMT or Slice_RLHT (below).
 Slice_BUCK, Slice_LEPD, Slice_LVAI, Slice_RLAY, Slice_SERV, Slice_STEP,
 Slice_THRM_31855, Slice_THRM_31856 and Slice_VCDC use it, and Slice_HEAT's own
 code reads D2 with no pull-up; all ten take LOW as stop. Slice_DCMT and Slice_RLHT still use the default, which takes LOW as stop
-and enables the pull-up. No other Slice's firmware reads the line yet.
+and enables the pull-up. The bench test sketches of 21 more Slices read it without the pull-up too.
+Slice_FPSG, Slice_STPC and the five templates have no firmware.
 
 **By generation.** The rule is for G3: every G3 Slice carries the pull-down, and
 its firmware reads the line without a pull-up (`EStop::Input::NoPullUp`). No G3
@@ -206,6 +207,73 @@ that into a low INH on both half-bridges of the channel, which is off. Each PWM
 line has 100 kOhm to ground. Its G2 boards do not: the PWM, DIRECTION and BRAKE
 inputs of their LMD18200 drivers connect only to Nano pins
 ([feastorg/Slice_DCMT#66](https://github.com/feastorg/Slice_DCMT/issues/66)).
+
+## A Slice That Heats, Moves or Switches a Load
+
+Twelve Slices do: Slice_BUCK, Slice_DCMT, Slice_GDHB, Slice_HEAT, Slice_IOAC, Slice_IOCT,
+Slice_RLAY, Slice_RLHT, Slice_SERV, Slice_STEP, Slice_STPC and Slice_USBP. Sensor Slices and
+all others are exempt. An EZO-PMP pump on Slice_ACAR_S2L or Slice_ACAR_L2L is not covered: neither
+a stop nor a timer switches it off. Each of the twelve, and every new Slice of this kind, meets two
+rules:
+
+- **A stop cuts the outputs in hardware,** without the sketch. All twelve boards on main do
+  ([E-stop Polarity](#e-stop-polarity)). Boards made from older files may not.
+- **The outputs go off by themselves about 5 s after the controller's last message.** A
+  controller that has crashed must not leave a heater on.
+
+For the second rule:
+
+- **The clock runs while something is on that the controller switched on over the bus.** It starts
+  with the first such command that the Slice accepts. A target for a closed loop counts as on, also
+  while the loop gives no output. Nothing has to arm it. Everything off, by the controller or by a
+  stop, ends it: a silent bus is then no fault.
+- **Any valid message to this Slice restarts it,** also a status query. The Slice cannot tell who sent
+  it. So a second reader on the bus, such as a logger, keeps a heater on after the controller has
+  died. Let only the controller talk to these Slices.
+- **What a person types over USB is not timed.** It starts no clock, and it does not restart a running
+  one.
+- **When the clock runs out, every output of the Slice goes off,** also one that was typed on. The
+  trip latches: the outputs stay off until it is cleared, and clearing starts nothing
+  ([Command Watchdog](#command-watchdog)). The status LED is amber.
+- **A heater that runs for days needs a controller that talks for days.** One status query a second is
+  enough. A job without a controller is started over USB.
+- Open: whether a controller may set another time with `SET_WATCHDOG`, or 0 for none.
+
+**"Off" is not harmless everywhere.** Where the sketch can switch the power, it is the state that an
+e-stop gives the outputs, or the brake where the contracts name it, as for Slice_DCMT. On two boards
+the sketch cannot:
+
+- Slice_STEP: the timer stops the steps. **The motors stay powered and hold.** Only a stop frees them.
+- Slice_SERV: the timer stops the pulses. **The servo supply stays on:** analog servos go limp, many
+  digital ones hold. Only a stop cuts the supply.
+
+On the others:
+
+- Slice_STPC loses the holding torque: a raised load can fall. After a stop this goes for Slice_STEP
+  and Slice_SERV too.
+- Slice_DCMT and Slice_GDHB: a held load can drop.
+- Slice_IOAC: the analog outputs go to 0 V. Slice_IOCT: the outputs open. Check what the connected
+  device does then.
+- Slice_RLAY: a load on an NC contact turns on.
+- Slice_USBP: the device on the port loses its supply. A disk may be writing at that moment.
+- Slice_RLHT: the heater is off, but its mains terminals stay live.
+
+Plan the machine so that this state is safe.
+
+**What it costs on the bus** (calculated). A keep-alive is 8 bytes: the address, type, opcode and
+length, three bytes of data and the CRC, as in the lease form of `SET_WATCHDOG`. That is 74 clocks
+with the start and the stop: about 0.75 ms at 100 kHz, and 1.5 ms at the 50 kHz that
+[stacking](stacking.md#the-ic-bus) recommends. Eight Slices, each once a second, take 1.2 % of the
+bus at 50 kHz, and three messages in a row can be lost. A status query, with its reply of 31 bytes,
+takes about 7 ms at 50 kHz: 5.5 % for eight. A controller that polls anyway needs no
+keep-alive.
+
+**Not yet met.** Only Slice_DCMT and Slice_RLHT have the timer, for their G1 and G2 boards, and it
+is off until a controller arms it. Once armed, it also differs from this rule: it runs on through a
+stop and while everything is off, and a line typed over USB restarts it, unless the controller armed
+it with the lease form. Slice_HEAT takes targets over the bus and has no timer: when the
+controller dies it goes on heating. The other nine take no command that switches a load over the
+bus today. They need the timer before they do.
 
 ## Command Watchdog
 

@@ -230,8 +230,9 @@ stack, let it pull the line LOW through an open-drain transistor, as the
 [wiring page](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md#e-stop)
 shows.
 
-**Proposed:** a command timeout that is on by default in every Slice that can heat, move or switch a
-load.
+The rule is that such a Slice switches its outputs off by itself after about 5 s without a message.
+[Only two have the timer yet](firmware.md#a-slice-that-heats-moves-or-switches-a-load), so do not
+count on it.
 
 ## INT and SYNC
 

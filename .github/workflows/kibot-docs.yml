@@ -35,7 +35,7 @@ on:
         description: "bread-infra ref to use for the config and script"
         required: false
         type: string
-        default: "main"
+        default: "v1.23.0"
 
 permissions:
   contents: read

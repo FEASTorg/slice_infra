@@ -69,6 +69,10 @@ A Slice takes [`templates/BREAD_Slice.kicad_dru`](templates/BREAD_Slice.kicad_dr
 `hardware/BREAD_Slice.kicad_dru`, so DRC passes over the bus socket's silk at the bus edge;
 a board with its own rules file adds the rule to it.
 
+A board carries `LICENSE`, [`LICENSING.md`](LICENSING.md) and `LICENSES/`, copied from this
+repo: hardware is CERN-OHL-S-2.0, software and firmware GPL-3.0-or-later, and documentation
+has the licence of what it describes. GitHub shows only the root `LICENSE`, so it reports GPL-3.0.
+
 ### Releasing a board
 
 Copy [`templates/release.yml`](templates/release.yml) to `.github/workflows/release.yml`.
@@ -195,3 +199,7 @@ do not name the tag. Add the release's CHANGELOG section on main first.
 
 Once the tag is pushed, point `templates/docs-pipeline.yml`
 and `templates/release.yml` at it on main, so a new board starts on the release.
+
+## Licence
+
+See [`LICENSING.md`](LICENSING.md). Code in `vendor/` keeps its own licence.

@@ -122,6 +122,10 @@ def package(checkout: Path, build: Path, out: Path, stamp: str) -> dict[str, obj
     files += [build / "Images" / "board_top.png", build / "Images" / "board_bottom.png", checkout / "LICENSE"]
     # A missing file stops here, before anything is written.
     contents = {f.name: f.read_bytes() for f in files}
+    # LICENSE is the software's GPL text; these say the hardware is CERN-OHL-S-2.0 and carry its text.
+    for f in [checkout / "LICENSING.md", *sorted(checkout.glob("LICENSES/*.txt"))]:
+        if f.is_file():
+            contents[f.relative_to(checkout).as_posix()] = f.read_bytes()
     sums = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n" for name, data in contents.items())
     contents["SHA256SUMS"] = sums.encode()
     out.mkdir(parents=True, exist_ok=True)

@@ -69,7 +69,7 @@ metadata:
 | `metadata.tags` | no | free tags | site index |
 
 The facts 1.0 also held live elsewhere: a revision in its release tag,
-license in `LICENSE`, the repository URL and dates in GitHub, and
+license in `LICENSING.md`, the repository URL and dates in GitHub, and
 electrical, firmware, protocol and safety detail in the README, board files
 and bench records.
 
@@ -325,7 +325,7 @@ Array of `{name, role}` objects. At least one entry expected.
 | `hardware` | yes | SPDX identifier for hardware (default: `CERN-OHL-S-2.0`) |
 | `firmware` | yes | SPDX identifier or null |
 | `software` | no | SPDX identifier or null |
-| `docs` | yes | SPDX identifier (default: `CC-BY-4.0`) |
+| `docs` | yes | SPDX identifier (default: `CERN-OHL-S-2.0`; documentation has the licence of what it describes, see [`LICENSING.md`](../../LICENSING.md)) |
 
 ---
 

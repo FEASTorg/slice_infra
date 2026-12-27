@@ -15,6 +15,10 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 - `validate_board.py` fails a board without `LICENSE` or `LICENSING.md`, or without the text in
   `LICENSES/` of a licence that `LICENSING.md` or the manifest names (#10).
 
+### Changed
+
+- `templates/docs-pipeline.yml` and `templates/release.yml` call the reusable workflows at `@v1.21.32`.
+
 ---
 
 ## v1.21.32 — 2026-12-26

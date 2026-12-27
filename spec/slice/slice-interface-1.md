@@ -147,9 +147,10 @@ Interface 2, at 3.3 V (BUS-6 and BUS-7).
 - Loaf_x004's supply range and total current, what each Slice draws, and why no Slice
   goes in or out with the Loaf powered, are in
   [Several Slices on one Loaf](stacking.md#power).
-- **Not defined:** the current one slot may draw. 39 of the 40 Slices record
-  their bus socket's part number, PPTC101LGBN-RC, whose maker rates it 3 A per
-  contact.
+- **There is no limit per slot, only the Loaf's total of 6 A**
+  ([Power](stacking.md#power)). 39 of the 40 Slices record their bus socket's part
+  number, PPTC101LGBN-RC, whose maker rates it 3 A per contact. +12V has two
+  contacts, which may not share the current evenly.
 
 ## Logic levels and pull-ups
 

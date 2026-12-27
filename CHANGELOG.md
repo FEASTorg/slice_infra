@@ -26,6 +26,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Changed
 
+- There is no limit per slot, only the 6 A of a Loaf and its chain. `spec/slice/stacking.md` had
+  proposed 3 A, and Slice Interface 1 called it not defined.
 - `templates/docs-pipeline.yml` and `templates/release.yml` call the reusable workflows at `@v1.22.0`.
 
 ---

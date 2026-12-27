@@ -96,10 +96,9 @@ fuse per slot, and no Slice has one for its whole 12 V input.
 5 kΩ, or 11.0 V into 10 kΩ (calculated). Slice_FPSG needs about 10.35 V at the Slice for its 10 V
 excitation (estimated).
 
-Any two of Slice_DCMT, Slice_STEP and Slice_BUCK at their worst pass 6 A.
-
-**Proposed:** at most 3 A per slot, besides the 6 A total. Today nothing limits a slot. Those three
-take a little over 3 A at worst, logic included, so they would need a lower rating from the bus.
+**There is no limit per slot, only the 6 A in total.** Any two of Slice_DCMT, Slice_STEP and
+Slice_BUCK at their worst pass it. The most that one Slice takes is 3.1 A, over two +12V contacts
+whose maker rates each at 3 A.
 
 ## Addresses
 

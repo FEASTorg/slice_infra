@@ -40,8 +40,8 @@ against what SI2 requires:
 | | SI1 as built | SI2 |
 | --- | --- | --- |
 | Slot connector | 1×10, unkeyed, no guide | keyed 2×12 with a card guide ([02](02-connectors.md)) |
-| Power | +12V on two pins, one rail; slot current not defined | V_ACT (stop-switched) and V_LOGIC, 12 V or 24 V per loaf with a voltage key ([06](06-power.md)) |
-| I²C level and pull-ups | not defined: 3.3 V or 5 V depending on the stack, pull-ups on some boards and none on others | 3.3 V on VIO, one 2.2 k pair on the head, an LTC4313-3 on every slice ([03](03-bus.md)) |
+| Power | +12V on two pins, one rail; no limit per slot, 6 A for the loaf and its chain | V_ACT (stop-switched) and V_LOGIC, 12 V or 24 V per loaf with a voltage key ([06](06-power.md)) |
+| I²C level and pull-ups | 5 V, through a level shifter at the controller, which has the pull-ups | 3.3 V on VIO, one 2.2 k pair on the head, an LTC4313-3 on every slice ([03](03-bus.md)) |
 | I²C clock | not defined; the bench runs 50 kHz | 50 kHz, provisional ([03](03-bus.md)) |
 | INT and SYNC | INT pulled LOW by slices, pulled up by the controller's side; SYNC driven by the controller, HIGH acts; pulse length not defined | INT open-drain active low; SYNC push-pull, rising edge samples; both optional per slice ([03](03-bus.md)) |
 | Addressing | fixed in each slice's firmware | from SLOT_ID: slot and loaf position ([04](04-addressing.md)) |

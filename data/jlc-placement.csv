@@ -133,6 +133,7 @@ C21190,Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,c8ae17bc309eb747
 C21841,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76,R0805,green,fits,axis,0,0.000,0.000,0.000,"n/a, not polarized",,2026-12-23
 C22775,Resistor_SMD:R_0603_1608Metric,64ce053f3782ba97,R0603,green,fits,axis,0,0.000,0.000,0.072,"n/a, not polarized",,2026-12-23
 C22807,Resistor_SMD:R_0603_1608Metric,64ce053f3782ba97,R0603,green,fits,axis,0,0.000,0.000,0.072,"n/a, not polarized",,2026-12-23
+C22809,Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,c8ae17bc309eb747,R0603,green,fits,axis,0,0.000,0.000,0.159,"n/a, not polarized",,2026-12-27
 C22810,Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,c8ae17bc309eb747,R0603,green,fits,axis,0,0.000,0.000,0.159,"n/a, not polarized",,2026-12-23
 C22859,Resistor_SMD:R_0603_1608Metric,64ce053f3782ba97,R0603,green,fits,axis,0,0.000,0.000,0.072,"n/a, not polarized",,2026-12-23
 C22935,Resistor_SMD:R_0603_1608Metric,64ce053f3782ba97,R0603,green,fits,axis,0,0.000,0.000,0.072,"n/a, not polarized",,2026-12-23
@@ -190,6 +191,7 @@ C31850,Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder,c8ae17bc309eb747
 C32699,KMLib_IC_SMD:CD4060-L,b4607e3884840adf,SOIC-16_L9.9-W3.9-P1.27-LS6.0-BL,green,fits,geometry,270,0.000,0.000,0.113,ok,KiCad pads are smaller than JLC's land pattern,2026-12-23
 C34923,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,fc1b0bd128dd009e,SOIC-16_L9.9-W3.9-P1.27-LS6.0-BL,green,fits,geometry,270,0.000,0.000,0.261,ok,,2026-12-18
 C35218,Resistor_SMD:R_2512_6332Metric,3d9f95ab258b74b3,R2512,green,fits,axis,0,0.000,0.000,0.104,"n/a, not polarized",,2026-12-23
+C37593,Package_SO:TSSOP-10_3x3mm_P0.5mm,92e890d58bd8156d,MSOP-10_L3.0-W3.0-P0.50-LS5.0-BL,green,fits,geometry,270,0.000,0.000,0.040,ok,,2026-12-27
 C38695,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,93564e924bd22816,SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL,green,fits,geometry,270,0.000,0.000,0.125,ok,,2026-12-23
 C39755,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,4923a7789f5f58c3,SOP-8_L4.9-W3.9-P1.27-LS6.0-BL,green,fits,geometry,270,0.000,0.000,0.207,ok,,2026-12-23
 C39851,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,fdcd1cb0132211bf,SOIC-14_L8.7-W3.9-P1.27-LS6.0-BL,green,fits,geometry,270,0.000,0.000,0.144,ok,,2026-12-23
@@ -338,6 +340,7 @@ C469661,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe7
 C473279,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76,R0805,green,fits,axis,0,0.000,0.000,0.000,"n/a, not polarized",,2026-12-23
 C488936,Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder,abfb232bb12285dc,R1206,green,fits,axis,0,0.000,0.000,0.071,"n/a, not polarized",,2026-12-23
 C511066,Inductor_SMD:L_Vishay_IHLP-2525,eacd11b52c650b80,IND-SMD_L6.9-W6.5,green,fits,axis,0,0.000,0.000,0.271,"n/a, not polarized",,2026-12-23
+C523841,Diode_SMD:D_SMF,42c321bd48876925,SOD-123FL_L2.8-W1.8-LS3.7-BI,green,fits,axis,0,0.000,0.000,0.250,"n/a, not polarized",bidirectional part; aligned by axis,2026-12-27
 C527448,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,015a9fbb15cdc1da,SOIC-16_L9.9-W3.9-P1.27-LS6.0-BL,green,fits,geometry,270,0.000,0.000,0.261,ok,,2026-12-18
 C527684,Package_TO_SOT_SMD:TSOT-23-6,05abb837bd8aa5e5,SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BL,green,fits,geometry,270,0.000,0.000,0.012,ok,,2026-12-15
 C529356,Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm,0f818e0f289e403a,VQFN-48_L7.0-W7.0-P0.50-BL-EP5.5,green,fits,geometry,270,0.000,0.000,0.037,ok,,2026-12-23

@@ -16,6 +16,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Added
 
+- Placement rows for the bidirectional 33 V TVS of Slice_IOCT (C523841), and for the ADS1115 (C37593) and
+  the 15k 1 % 0603 (C22809) of Slice_LEPD.
 - `spec/slice/slice-interface-1.md` says how INT and SYNC are driven: a Slice only pulls INT low, the
   controller's side pulls it up, and only the controller drives SYNC, which rests low (#174).
 - `spec/slice/firmware.md`: the status LED is red and amber in turn when a stop has not cut the power,

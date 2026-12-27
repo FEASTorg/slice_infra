@@ -20,11 +20,15 @@ A Slice with the BREADS status LED (one WS2812B on D5) shows:
 | Running | green |
 | E-stop held | red |
 | A firmware hold: a command-watchdog trip, or a latched fault such as an over-temperature | amber |
+| A stop that has not cut the power | red and amber in turn |
 
 Red wins over amber: with the e-stop held and a trip latched, the LED is red.
 Red means the hardware line needs attention; amber means the Slice is holding
 on its own, and is cleared at the console or by the controller
 (`CLEAR_WATCHDOG_TRIP`, `CLEAR_FAULTS`).
+
+Red and amber in turn needs a board that measures its own output supply. Slice_SERV does it. Switch the
+supplies off and do not use the board: a part of its stop has failed.
 
 The LED is written only from the main loop, and only when its colour changes.
 

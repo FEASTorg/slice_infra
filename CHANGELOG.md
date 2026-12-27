@@ -12,6 +12,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Added
 
+- `spec/slice/firmware.md`: the status LED is red and amber in turn when a stop has not cut the power,
+  as Slice_SERV shows it.
 - `spec/slice/stacking.md` names the known limit of the stop: one buffer chip stuck at run defeats it,
   and the sketch does not see that. The boards are not certified safety equipment.
 - Four safety rules in `spec/slice/`, each where it is needed: nothing that heats or moves a load on a

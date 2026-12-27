@@ -10,6 +10,11 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+### Added
+
+- `kibot-docs.yml` builds renders, PDFs and iBoMs for a list of boards, laid out as a Pages site, with
+  `scripts/build_docs.py` and one config, `kibot/docs.kibot.yaml` (#81).
+
 ---
 
 ## v1.21.33 — 2026-12-26

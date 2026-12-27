@@ -1,0 +1,10 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "232e2b50-55aa-5177-aae8-3a53cbc39a57")
+	(paper "A4")
+	(lib_symbols)
+	(text "A schematic for tests" (exclude_from_sim no) (at 100 100 0) (effects (font (size 2.54 2.54))) (uuid "2219e7fe-d9ac-5924-8f42-251682f0e393"))
+	(sheet_instances (path "/" (page "1")))
+)

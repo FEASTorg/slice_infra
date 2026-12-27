@@ -1,0 +1,57 @@
+# Runs kibot-docs.yml on the three small boards in tests/fixtures/docs, when a change touches it.
+# One of them reaches it as a generated board would, in an artifact.
+
+name: KiBot docs test
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/kibot-docs*.yml"
+      - "kibot/**"
+      - "scripts/build_docs.py"
+      - "tests/fixtures/docs/**"
+      - "tests/docs_artifact.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put a board where the checkout has none
+        run: |
+          mkdir -p tree/generated
+          cp -r tests/fixtures/docs/plain tree/generated/plain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-boards
+          path: tree
+          if-no-files-found: error
+
+  docs:
+    needs: generated
+    uses: ./.github/workflows/kibot-docs.yml
+    with:
+      projects: >-
+        [{"path": "tests/fixtures/docs/with-schematic/with-schematic.kicad_pcb", "ibom": true},
+        {"path": "tests/fixtures/docs/no-schematic/no-schematic.kicad_pcb", "ibom": true},
+        {"path": "generated/plain/plain.kicad_pcb"}]
+      tree_artifact: generated-boards
+      infra_ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+  verify:
+    needs: docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          name: kibot-docs
+          path: site
+      - name: Check the artifact
+        run: python3 tests/docs_artifact.py site

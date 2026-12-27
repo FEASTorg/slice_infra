@@ -310,6 +310,15 @@ and the commit, for example `github.com/feastorg/Slice_RLAY G3 r1 3049e3c`
   to the default branch or a tag stamps the commit. A pull request builds a merge commit
   that never lands, so it stamps `PR-<n>`, no commit to order from. A run by hand on
   another branch stamps that branch's commit.
+- After a scripted board edit, never commit the `.kicad_pcb` that KiCad saved, for example with
+  `kicad-cli pcb drc --refill-zones --save-board`. The save copies the text variables into the
+  board, as `(property "SOURCE_STAMP" "UNSTAMPED")`, and moves the stamp text within the file, so
+  the diff grows and the silkscreen's lines come out in another order. Copy only the refilled
+  `(zone ...)` blocks into the original file.
+- `validate_board.py` prints an advisory line for a board that has the property. It does no harm
+  while the `.kicad_pro` sets the variable: `kicad-cli` plots the project's value, and the build
+  clears the property. To remove it, delete its lines from the `.kicad_pcb` in a text editor. A later
+  save in KiCad can add it again.
 - A local build stamps the commit, with `+dirty` if a tracked file differs from it.
 - The pre-fab check reports a board with no `${SOURCE_STAMP}` text, or with one run and
   not the other, as an advisory line for now; a later release makes `--prefab` fail on it.

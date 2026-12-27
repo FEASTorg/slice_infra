@@ -1066,6 +1066,25 @@ class SourceStamp(unittest.TestCase):
                 self.assertFalse([p for p in problems if "SOURCE_STAMP" in p])
                 self.assertIn("prefab (advisory): no ${SOURCE_STAMP}", buf.getvalue())
 
+    def baked(self) -> str:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            vb.check_baked_stamp(self.hw)
+        return buf.getvalue()
+
+    def test_a_baked_in_stamp_is_reported(self):
+        """What a KiCad save writes: each stamp variable as a property of the board."""
+        self.board('\t(property "SOURCE_STAMP" "UNSTAMPED")\n' + STAMP_TEXT % "F.SilkS")
+        self.assertIn("b.kicad_pcb has SOURCE_STAMP baked in", self.baked())
+        self.board('\t(property "SOURCE_STAMP_PATH" "UNSTAMPED")\n\t(property "SOURCE_STAMP_REV" "UNSTAMPED")\n')
+        self.assertIn("has SOURCE_STAMP_PATH, SOURCE_STAMP_REV baked in", self.baked())
+
+    def test_the_stamp_text_and_other_properties_are_not_baked_in_stamps(self):
+        self.board(
+            '\t(property "TITLE" "x")\n\t(footprint "a"\n\t\t(property "SOURCE_STAMP" "x"))\n' + STAMP_TEXT % "F.SilkS"
+        )
+        self.assertEqual(self.baked(), "")
+
 
 if __name__ == "__main__":
     unittest.main()

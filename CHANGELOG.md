@@ -10,14 +10,29 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- `validate_board.py` takes only KiCad's own library names as stock, from the new
+  `data/kicad-stock-libraries.txt`. It took any name with a stock prefix, such as `Device_Mine`, and
+  missed `Ferrite_THT`, `Panelization` and `Rotary_Encoder` (#40).
+
 ### Changed
 
+- `CITATION.md` says how each repo is tied to its OSF page: by identical files, now or earlier in
+  its history, or by its README. The table gains Slice_VCDC, Slice_ACAR_L2L and Slice_THRM_31856 (#176).
+- `validate_board.py` prints an advisory line for a board file with the source stamp's text variables
+  baked in by a KiCad save, and `docs/jlc-ordering.md` says how to commit a scripted board edit (#175).
 - `data/pin-sizes.csv`: the pins of Phoenix Contact 1719215, J2 of Slice_GDHB and Slice_VCDC.
 - `spec/slice/front-panel.md`: Slice_GDHB and Slice_VCDC fit under the lid with that terminal, and
   notch the panel for its wires.
 - `deploy-pages.yml` and `build-case.yml` run their scripts on the locked dependencies, not an
   unpinned PyYAML, and `kibot-ci.yml` retries the fabrication outputs with `scripts/retry.sh`, which has tests (#34).
 - `templates/dependabot.yml`: a board gets a weekly PR for a newer bread-infra release (#149).
+- Licensing is split by component, as on the Nano boards: hardware CERN-OHL-S-2.0, software
+  GPL-3.0-or-later, and documentation the licence of what it describes. `LICENSING.md` says so, a root
+  `LICENSE` lets GitHub detect one, and the texts in `LICENSES/` have their SPDX names. The 1.0 manifest
+  templates and specs no longer give documentation CC-BY-4.0.
+- `board_release.py` adds a board's `LICENSING.md` and `LICENSES/` to its release zip.
 
 ---
 

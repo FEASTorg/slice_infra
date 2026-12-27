@@ -9,7 +9,7 @@ infrastructure for BREADS-compatible hardware repos.
 - **`templates/`** — Copy-paste manifest templates for new repos
 - **`.github/workflows/`** — Reusable CI workflows (KiBot, docs deployment, manifest validation)
 - **`scripts/`** — Build and validation helper scripts
-- **`data/`** — Tables the scripts read: `jlc-placement.csv`, JLC's rotation and origin per part, and `pin-sizes.csv`, the pins of parts with leads ([`docs/jlc-ordering.md`](docs/jlc-ordering.md))
+- **`data/`** — Tables the scripts read: `jlc-placement.csv`, JLC's rotation and origin per part, `pin-sizes.csv`, the pins of parts with leads ([`docs/jlc-ordering.md`](docs/jlc-ordering.md)), and `kicad-stock-libraries.txt`, the libraries KiCad ships
 - **`vendor/`** — Third-party code kept as delivered, each with its licence and source
 
 Start with [`spec/terminology.md`](spec/terminology.md) for the active
@@ -70,6 +70,10 @@ A Slice's `README.md` starts from [`templates/slice-README.md`](templates/slice-
 A Slice takes [`templates/BREAD_Slice.kicad_dru`](templates/BREAD_Slice.kicad_dru) at
 `hardware/BREAD_Slice.kicad_dru`, so DRC passes over the bus socket's silk at the bus edge;
 a board with its own rules file adds the rule to it.
+
+A board carries `LICENSE`, [`LICENSING.md`](LICENSING.md) and `LICENSES/`, copied from this
+repo: hardware is CERN-OHL-S-2.0, software and firmware GPL-3.0-or-later, and documentation
+has the licence of what it describes. GitHub shows only the root `LICENSE`, so it reports GPL-3.0.
 
 ### Releasing a board
 
@@ -197,3 +201,7 @@ do not name the tag. Add the release's CHANGELOG section on main first.
 
 Once the tag is pushed, point `templates/docs-pipeline.yml`
 and `templates/release.yml` at it on main, so a new board starts on the release.
+
+## Licence
+
+See [`LICENSING.md`](LICENSING.md). Code in `vendor/` keeps its own licence.

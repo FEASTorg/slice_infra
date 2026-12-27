@@ -229,13 +229,15 @@ with outputs gated in hardware. An EZO pump on Slice_ACAR_S2L or Slice_ACAR_L2L 
 
 **A crashed controller does not stop the stack.** A Raspberry Pi that hangs still has power, and its
 5 V holds the line at run. Slice_HEAT goes on heating to its last target. Slice_DCMT and Slice_RLHT
-can stop by themselves when the bus goes quiet, but only after the controller has armed that
-[command watchdog](firmware.md#command-watchdog). If your controller must be able to stop the
-stack, let it pull the line LOW through an open-drain transistor, as the
+can stop by themselves when the controller goes quiet, but only after it has armed that
+[command watchdog](firmware.md#command-watchdog). Without its commands-only flag, a logger that reads
+them keeps them on. If your controller must be able to stop the stack, let it pull the line LOW
+through an open-drain transistor, as the
 [wiring page](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md#e-stop)
 shows.
 
-The rule is that such a Slice switches its outputs off by itself after 10 s without a message.
+The rule is that such a Slice switches its outputs off by itself after 10 s without a command or a
+keep-alive. Reading does not count, so a logger cannot keep it on.
 [Only two have the timer yet](firmware.md#a-slice-that-heats-moves-or-switches-a-load), so do not
 count on it.
 

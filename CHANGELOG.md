@@ -12,8 +12,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Changed
 
-- `CITATION.md` says how each repo is tied to its OSF page: by identical files, today or in its
-  history, or by its README. The table gains Slice_VCDC, Slice_ACAR_L2L and Slice_THRM_31856 (#176).
+- `CITATION.md` says how each repo is tied to its OSF page: by identical files, now or earlier in
+  its history, or by its README. The table gains Slice_VCDC, Slice_ACAR_L2L and Slice_THRM_31856 (#176).
 - `data/pin-sizes.csv`: the pins of Phoenix Contact 1719215, J2 of Slice_GDHB and Slice_VCDC.
 - `spec/slice/front-panel.md`: Slice_GDHB and Slice_VCDC fit under the lid with that terminal, and
   notch the panel for its wires.

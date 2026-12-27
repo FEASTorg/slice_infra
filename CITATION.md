@@ -73,21 +73,22 @@ from it.
 
 All but one of these repos are tied to their OSF page by more than its title.
 
-Ten hold files byte-identical to a version on their page, as compared on
-2026-12-26: Loaf_x008 (22 files), Slice_RLAY (6), Slice_STEP (5), Slice_DCMT
-(4), Slice_SERV (3), Slice_USBP (3), Slice_LVAI (1), Slice_VCDC (1), Loaf_x004
-(1) and Ctrl_ESPT (1). Loaf_x008 also holds x4yqj's file history, imported with
-its OSF dates.
+On 2026-12-13 ten held files byte-identical to a version on their page:
+Loaf_x008 (22 files), Slice_RLAY (6), Slice_STEP (5), Slice_DCMT (4),
+Slice_SERV (3), Slice_USBP (3), Slice_LVAI (1), Slice_VCDC (1), Loaf_x004 (1)
+and Ctrl_ESPT (1). Loaf_x008 also holds x4yqj's file history, imported with its
+OSF dates.
 
 Others held such files earlier in their git history: Slice_HEAT (13),
-Slice_BUCK (12), Slice_THRM_31855 (2) and Slice_SOLR (1, a datasheet).
+Slice_BUCK (12), Slice_THRM_31855 (2), Slice_RLHT (1) and Slice_SOLR (1, a
+datasheet).
 Slice_THRM_31856 was split from Slice_THRM_31855 on 2025-09-24.
 
 Slice_VCDC began as the 10 A current sensor, with ten files from ajmbe, and was
 then a sensor for 10 A, 20 A or 40 A. Slice_VCAC was split from it on
 2025-04-19.
 
-Slice_RLHT is tied by its four `archive/hw_archive/osf_*` snapshots, whose dates
+Slice_RLHT is also tied by its four `archive/hw_archive/osf_*` snapshots, whose dates
 are dates of pf6gy's file versions. The READMEs of Slice_ACAR_S2L and
 Slice_ACAR_L2L say their circuits were re-entered from the board on zbg98.
 Slice_TEMP_NANO_S2L is matched by title only.

@@ -34,7 +34,7 @@ This project contains both software and hardware components, which are licensed 
 
 **Documentation**: Documentation specific to software components is licensed under GPL-3.0-or-later. Documentation specific to hardware components is licensed under CERN-OHL-S-2.0. General project documentation not specific to software or hardware is dual-licensed under GPL-3.0-or-later and CERN-OHL-S-2.0, at your option.
 
-**Third-party files**: Files made by others and included in this project, such as manufacturers' datasheets, SPICE models, and 3D models, are not covered by the licenses above. They keep their own copyright and license terms.
+**Third-party files**: Third-party material included with this project, such as manufacturers' datasheets, SPICE models, and 3D models, is not covered by the licenses above. It keeps its own copyright and license terms. This does not apply to Contributions, described below.
 
 ## Contributions
 

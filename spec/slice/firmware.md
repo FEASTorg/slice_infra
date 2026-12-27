@@ -340,6 +340,7 @@ still runs its commands. It is part of the same change to the contracts.
   wait in the receive buffer:
   - **When a hold begins, every byte received before that moment.** No clear and no
     release makes such a byte good again.
+    A further fault that latches while one is held counts as a hold that begins.
   - **When a hold ends, every byte received before that moment too,** with one
     exception: the lines behind a clear that was typed on the same serial link, such
     as `WDCLEAR`. The clear counts only if all of its bytes came after the hold began
@@ -347,6 +348,8 @@ still runs its commands. It is part of the same change to the contracts.
     clear marks nothing as stale. It ends only its own hold: if another hold is on, or
     one begins or ends before such a line runs, that line is judged by that hold.
   - A release of the e-stop and a clear over I2C are no exception.
+  - What counts is when a byte arrives. So a script must not send a clear as a routine:
+    it would clear a hold that nobody has looked at, and the lines behind it would run.
 - **An `OFF` always counts.** An `OFF` is a complete, valid command that can only take
   outputs to the state an e-stop gives them, such as `OFF`, `OFF 3` or `SET 2 OFF`.
   It is the one exception to the rule above: it is obeyed even when it is stale, and
@@ -401,7 +404,7 @@ ends during it. It moves nothing.
   Slice_RLAY opens each relay they name. On Slice_BUCK, Slice_DCMT, Slice_LEPD and
   Slice_STEP an `OFF` always means all.
 - An `OFF` with a command behind it on the same line, such as `OFF 1;1,60,0`, is
-  refused with an error, on Slice_BUCK with the help text. Send it again.
+  refused with an error, on Slice_BUCK and Slice_DCMT with the help text. Send it again.
 - Slice_BUCK also takes CR alone as a line end. On the others no line ends with it.
 
 **Slice_RLHT's** `OFF` turns both heaters off in either mode. `R1TEMP=0`, `R2TEMP=0`,

@@ -300,6 +300,10 @@ class NeverFails(unittest.TestCase):
             hw = repo / "hardware"
             hw.mkdir(parents=True)
             (repo / ".gitignore").write_text(".history/\n*.kicad_prl\n")
+            (repo / "LICENSE").write_text("GPL\n")
+            (repo / "LICENSING.md").write_text("LICENSES/CERN-OHL-S-2.0.txt\n")
+            (repo / "LICENSES").mkdir()
+            (repo / "LICENSES" / "CERN-OHL-S-2.0.txt").write_text("CERN\n")
             (hw / "config.kibot.yaml").write_text("outputs: []\n")
             (hw / "BREAD_Slice.kicad_pro").write_text(
                 '{"board": {"design_settings": {"rule_severities": {"footprint_symbol_mismatch": "error"}}}}'
@@ -324,6 +328,17 @@ class NeverFails(unittest.TestCase):
                     self.assertIn("warning   copper:", out.getvalue())
                     self.assertIn("warning   jlc_side:R1:", out.getvalue())
                     self.assertIn("warning   fab.finish:", out.getvalue())
+            # The same board without its licence file does fail.
+            (repo / "LICENSE").unlink()
+            out = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", ["validate_board.py", str(repo), "--master-lib", str(lib)]),
+                mock.patch.dict(os.environ, {"KICAD_CLI": "kicad-cli-not-installed"}),
+                mock.patch.object(vb, "find_stock_dir", return_value=None),
+                contextlib.redirect_stdout(out),
+            ):
+                self.assertEqual(vb.main(), 1, out.getvalue())
+            self.assertIn("LICENSE: missing", out.getvalue())
 
 
 if __name__ == "__main__":

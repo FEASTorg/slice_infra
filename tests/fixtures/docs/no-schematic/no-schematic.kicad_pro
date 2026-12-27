@@ -2,5 +2,11 @@
   "meta": {
     "filename": "no-schematic.kicad_pro",
     "version": 3
+  },
+  "pcbnew": {
+    "page_layout_descr_file": ""
+  },
+  "schematic": {
+    "page_layout_descr_file": ""
   }
 }

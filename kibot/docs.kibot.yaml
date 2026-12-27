@@ -1,0 +1,83 @@
+# The docs outputs of any board: renders, PDFs and an iBoM. No ERC, DRC or fabrication files.
+# scripts/build_docs.py names the outputs to make for each board (.github/workflows/kibot-docs.yml).
+# The options and file names are those of templates/config.kibot.2layer.yaml.
+kibot:
+  version: 1
+
+preflight:
+  # A stamped board prints its stamp when the caller passes one with -E, and UNSTAMPED otherwise.
+  set_text_variables:
+    - name: SOURCE_STAMP
+      text: "@SOURCE_STAMP@"
+    - name: SOURCE_STAMP_PATH
+      text: "@SOURCE_STAMP_PATH@"
+    - name: SOURCE_STAMP_REV
+      text: "@SOURCE_STAMP_REV@"
+
+outputs:
+  - name: "print_sch"
+    comment: "Print schematic (PDF)"
+    type: pdf_sch_print
+    dir: .
+    options:
+      output: Schematic.pdf
+
+  - name: "print_pcb"
+    comment: "Print F.Cu+Dwgs.User and B.Cu+Dwgs.User"
+    type: pcb_print
+    dir: .
+    options:
+      output_name: PCB.pdf
+      scaling: 0
+      autoscale_margin_x: 20
+      autoscale_margin_y: 50
+      pages:
+        - sheet: Top
+          layers:
+            - layer: Edge.Cuts
+            - F.Cu
+            - layer: F.Mask
+              color: "#14332440"
+            - layer: F.SilkS
+        - sheet: Bottom
+          mirror: true
+          layers:
+            - layer: Edge.Cuts
+            - B.Cu
+            - layer: B.Mask
+              color: "#14332440"
+            - layer: B.SilkS
+
+  - name: "interactive_bom"
+    comment: "Interactive Bill of Materials (HTML), read from the board"
+    type: ibom
+    dir: .
+    options:
+      blacklist: "DNF*"
+      # Its URL depends only on the board's file name.
+      output: "%f-ibom.%x"
+
+  - name: "board_top_png"
+    type: pcbdraw
+    dir: .
+    options:
+      format: png
+      dpi: 300
+      output: "board_top.png"
+
+  - name: "board_bottom_png"
+    type: pcbdraw
+    dir: .
+    options:
+      format: png
+      dpi: 300
+      bottom: true
+      output: "board_bottom.png"
+
+# Default values for the @NAME@ tags above; `kibot -E NAME=value` overrides them.
+...
+---
+definitions:
+  SOURCE_STAMP: "UNSTAMPED"
+  SOURCE_STAMP_PATH: "UNSTAMPED"
+  SOURCE_STAMP_REV: "UNSTAMPED"

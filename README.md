@@ -8,6 +8,7 @@ infrastructure for BREADS-compatible hardware repos.
 - **`schemas/`** — JSON Schemas for manifest validation (machine-readable)
 - **`templates/`** — Copy-paste manifest templates for new repos
 - **`.github/workflows/`** — Reusable CI workflows (KiBot, docs deployment, manifest validation)
+- **`kibot/`** — The KiBot configs the reusable workflows run themselves: [`kibot-docs.yml`](.github/workflows/kibot-docs.yml)'s and `build-case.yml`'s
 - **`scripts/`** — Build and validation helper scripts
 - **`data/`** — Tables the scripts read: `jlc-placement.csv`, JLC's rotation and origin per part, `pin-sizes.csv`, the pins of parts with leads ([`docs/jlc-ordering.md`](docs/jlc-ordering.md)), and `kicad-stock-libraries.txt`, the libraries KiCad ships
 - **`vendor/`** — Third-party code kept as delivered, each with its licence and source
@@ -74,6 +75,27 @@ a board with its own rules file adds the rule to it.
 A board carries `LICENSE`, [`LICENSING.md`](LICENSING.md) and `LICENSES/`, copied from this
 repo: hardware is CERN-OHL-S-2.0, software and firmware GPL-3.0-or-later, and documentation
 has the licence of what it describes. GitHub shows only the root `LICENSE`, so it reports GPL-3.0.
+
+### Docs outputs of a repo with several boards
+
+[`kibot-docs.yml`](.github/workflows/kibot-docs.yml) builds the docs outputs of a list of
+boards, for a repo that is not one BREAD board: both renders and `PCB.pdf`, `Schematic.pdf`
+where a schematic of the board's name is beside it, and an iBoM for a board that asks for one.
+It runs no ERC or DRC and makes no fabrication files.
+
+```yaml
+jobs:
+  docs:
+    uses: feastorg/bread-infra/.github/workflows/kibot-docs.yml@vX.Y.Z
+    with:
+      projects: '[{"path": "widgets/x/x.kicad_pcb", "ibom": true}, {"path": "boards/y/y.kicad_pcb"}]'
+```
+
+The `kibot-docs` artifact is laid out as a Pages site: `<board's folder>/kibot/` and
+`<board's folder>/renders/`, and an `outputs.json` that lists the files per board. Boards the
+caller generates reach it in an artifact named by `tree_artifact`. The config is
+[`kibot/docs.kibot.yaml`](kibot/docs.kibot.yaml), and
+[`scripts/build_docs.py`](scripts/build_docs.py) runs it.
 
 ### Releasing a board
 

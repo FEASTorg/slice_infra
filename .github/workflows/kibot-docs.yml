@@ -1,0 +1,82 @@
+name: KiBot docs
+
+# Builds the docs outputs of a list of boards: renders, PCB.pdf, Schematic.pdf where there is a schematic, and an
+# iBoM where asked. The artifact is laid out as a Pages site, with an outputs.json (scripts/build_docs.py). No ERC,
+# DRC or fabrication files: a BREAD board gets those from kibot-ci.yml.
+
+on:
+  workflow_call:
+    inputs:
+      projects:
+        description: 'JSON list of {"path": "<board>.kicad_pcb", "ibom": true|false}, paths relative to the repo root'
+        required: true
+        type: string
+      tree_artifact:
+        description: "An artifact of this run to unpack over the checkout, such as generated boards"
+        required: false
+        type: string
+        default: ""
+      submodules:
+        description: "Check out the repo's submodules"
+        required: false
+        type: boolean
+        default: false
+      artifact:
+        description: "Name of the artifact to upload"
+        required: false
+        type: string
+        default: "kibot-docs"
+      retention_days:
+        description: "Days to keep the artifact"
+        required: false
+        type: number
+        default: 90
+      infra_ref:
+        description: "bread-infra ref to use for the config and script"
+        required: false
+        type: string
+        default: "main"
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # The image kibot-ci.yml's ERC and DRC jobs pin.
+    container: ghcr.io/inti-cmnb/kicad10_auto:1.9.0-5_k10.0.4_d13.2@sha256:46b44e62b483aba94085ba53f3efd15f9b2625c191ac2f6931ba34058bec1bfb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: ${{ inputs.submodules }}
+
+      - name: Unpack the caller's tree
+        if: inputs.tree_artifact != ''
+        uses: actions/download-artifact@v5
+        with:
+          name: ${{ inputs.tree_artifact }}
+          path: .
+
+      - uses: actions/checkout@v4
+        with:
+          repository: feastorg/bread-infra
+          ref: ${{ inputs.infra_ref }}
+          path: _bread-infra
+
+      - name: Build the docs outputs
+        env:
+          PROJECTS: ${{ inputs.projects }}
+          REPO: ${{ github.event.repository.name }}
+        run: |
+          python3 _bread-infra/scripts/build_docs.py --projects "$PROJECTS" \
+            --repo "$REPO" --commit "$GITHUB_SHA" --out _docs
+
+      - name: Upload the docs outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          path: _docs
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention_days }}

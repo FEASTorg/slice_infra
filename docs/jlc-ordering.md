@@ -313,9 +313,12 @@ and the commit, for example `github.com/feastorg/Slice_RLAY G3 r1 3049e3c`
 - After a scripted board edit, never commit the `.kicad_pcb` that KiCad saved, for example with
   `kicad-cli pcb drc --refill-zones --save-board`. The save copies the text variables into the
   board, as `(property "SOURCE_STAMP" "UNSTAMPED")`, and moves the stamp text within the file, so
-  the silkscreen exports differently. Copy only the refilled `(zone ...)` blocks into the original
-  file. `validate_board.py` prints an advisory line for a board with the property. The build
-  clears it; a plot made any other way does not.
+  the diff grows and the silkscreen's lines come out in another order. Copy only the refilled
+  `(zone ...)` blocks into the original file.
+- `validate_board.py` prints an advisory line for a board that has the property. It does no harm
+  while the `.kicad_pro` sets the variable: KiCad plots the project's value, and the build clears
+  the property. To remove it, delete its line from the `.kicad_pcb` in a text editor. A later save
+  in KiCad can add it again.
 - A local build stamps the commit, with `+dirty` if a tracked file differs from it.
 - The pre-fab check reports a board with no `${SOURCE_STAMP}` text, or with one run and
   not the other, as an advisory line for now; a later release makes `--prefab` fail on it.

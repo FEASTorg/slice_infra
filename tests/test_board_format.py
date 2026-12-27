@@ -628,7 +628,10 @@ class ExitCodes(unittest.TestCase):
             )
             parts = list(core_parts("slice-S-v0", "nano").values())
             parts.append(("Device:R", "R9", 0.6, 80.0, 0.0, "B"))  # in the bus-edge strip
-            (repo / "hardware" / "BREAD_Slice.kicad_pcb").write_text(pcb(70.0, 100.0, parts))
+            baked = '(kicad_pcb\n\t(property "SOURCE_STAMP" "UNSTAMPED")'
+            (repo / "hardware" / "BREAD_Slice.kicad_pcb").write_text(
+                pcb(70.0, 100.0, parts).replace("(kicad_pcb", baked, 1)
+            )
             (repo / "slice.yaml").write_text(
                 yaml.safe_dump({"hardware": {"mounting": {"pattern": "slice-S-v0"}, "mcu": {"form_factor": "nano"}}})
             )
@@ -646,6 +649,7 @@ class ExitCodes(unittest.TestCase):
                     ):
                         self.assertEqual(vb.main(), code, out.getvalue())
                     self.assertIn("zones.bus_edge_strip:R9", out.getvalue())
+                    self.assertIn("has SOURCE_STAMP baked in", out.getvalue())
 
 
 if __name__ == "__main__":

@@ -1521,7 +1521,7 @@ BAKED_STAMP = re.compile(r'^\t\(property "(SOURCE_STAMP(?:_PATH|_REV)?)"', re.M)
 
 def check_baked_stamp(hw: Path) -> None:
     """A board file saved by KiCad copies the project's text variables into itself, the stamp's among them, and
-    moves the stamp text within the file. Advisory: the build clears them, but a plot made without it does not."""
+    moves the stamp text within the file. Advisory: a plot uses the project's value, so only the diff suffers."""
     for pcb in sorted(hw.glob("*.kicad_pcb")):
         baked = BAKED_STAMP.findall(pcb.read_text(errors="ignore"))
         if baked:

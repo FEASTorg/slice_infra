@@ -79,6 +79,12 @@ class StockReferences(unittest.TestCase):
         self.assertEqual(len(out), 1)
         self.assertIn("Device:Ferrite_Bead_Small", out[0])
 
+    def test_a_name_that_starts_like_a_stock_library_is_not_stock(self):
+        out = self.problems(sch_lib_id="Device_Mine:X", pcb_fp="Resistor_SMD_Mine:X")
+        self.assertEqual(len(out), 2, out)
+        for line in out:
+            self.assertIn("no such library", line)
+
     def test_sub_unit_name_is_not_a_symbol(self):
         self.assertEqual(len(self.problems(sch_lib_id="Device:FerriteBead_Small_0_1")), 1)
 

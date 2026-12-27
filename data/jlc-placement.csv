@@ -100,6 +100,7 @@ C17661,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76
 C17673,Resistor_SMD:R_0805_2012Metric,291cd86a603c3a1f,R0805,green,fits,axis,0,0.000,0.000,0.087,"n/a, not polarized",,2026-12-10
 C17673,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76,R0805,green,fits,axis,0,0.000,0.000,0.000,"n/a, not polarized",,2026-12-22
 C17697,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76,R0805,green,fits,axis,0,0.000,0.000,0.000,"n/a, not polarized",,2026-12-23
+C17710,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76,R0805,green,fits,axis,0,0.000,0.000,0.000,"n/a, not polarized",,2026-12-26
 C17713,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76,R0805,green,fits,axis,0,0.000,0.000,0.000,"n/a, not polarized",,2026-12-23
 C17714,Resistor_SMD:R_0805_2012Metric,291cd86a603c3a1f,R0805,green,fits,axis,0,0.000,0.000,0.087,"n/a, not polarized",,2026-12-23
 C17714,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76,R0805,green,fits,axis,0,0.000,0.000,0.000,"n/a, not polarized",,2026-12-23
@@ -326,6 +327,7 @@ C398362,Package_TO_SOT_SMD:SOT-353_SC-70-5,4d1f489afc2e9f33,SC-70-5_L2.0-W1.3-P0
 C400894,Package_TO_SOT_SMD:TO-252-2,f1850f0142b00779,TO-252-3_L6.6-W6.1-P4.57-LS9.9-BR-CW,green,fits,geometry,180,-1.782,0.000,0.306,ok,,2026-12-10
 C402161,Package_TO_SOT_SMD:SOT-23-5,36d548f0f34abe64,SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR,green,fits,geometry,180,0.033,0.000,0.159,ok,,2026-12-10
 C403850,Diode_SMD:D_SOD-323,7150697469c1d078,SOD-323_L1.7-W1.3-LS2.5-RD,green,fits,polarity,0,0.000,0.000,0.150,ok,KiCad pads are smaller than JLC's land pattern,2026-12-23
+C407394,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,5ee0f215b70cbe76,R0805,green,fits,axis,0,0.000,0.000,0.000,"n/a, not polarized",,2026-12-26
 C414912,Resistor_SMD:R_1206_3216Metric,224f369b41695e6e,R1206,green,fits,axis,0,0.000,0.000,0.016,"n/a, not polarized",,2026-12-23
 C437568,Capacitor_SMD:C_1210_3225Metric,86c4a01949ba2400,C1210,green,fits,axis,0,0.000,0.000,0.042,"n/a, not polarized",,2026-12-23
 C438899,Fuse:Fuse_1812_4532Metric,d3a67209135dca6a,F1812,green,fits,axis,0,0.000,0.000,0.284,"n/a, not polarized",,2026-12-24

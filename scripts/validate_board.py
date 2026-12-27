@@ -96,6 +96,9 @@ from inside KiCad and silently passes CI:
      --prefab fails on a size from the maker's sheet, notes one from a model or a sister part, and
      names the parts the table does not have; without it, a count on the advisory line.
 
+ 16. LICENSE and LICENSING.md exist, and LICENSES/ has the text of every licence that LICENSING.md
+     or the manifest names. Most boards once declared CERN-OHL-S-2.0 and shipped only the GPL.
+
 Requires: KiCad-Master-Lib, via --master-lib or $KICAD_MASTER_LIB.
 """
 
@@ -358,6 +361,31 @@ def check_gitignore(repo: Path, problems: list[str]) -> None:
             "so tracking it dirties the tree constantly (it is per-developer local state, "
             "not design intent)"
         )
+
+
+def check_licences(repo: Path, problems: list[str]) -> None:
+    """The repo has the text of every licence it says it is under, in LICENSING.md or its manifest."""
+    if not (repo / "LICENSE").is_file():
+        problems.append("LICENSE: missing")
+    named: dict[str, str] = {}
+    licensing = repo / "LICENSING.md"
+    if licensing.is_file():
+        for text in re.findall(r"LICENSES/([\w.+-]+)\.txt", licensing.read_text()):
+            named.setdefault(text, "LICENSING.md")
+        if not named:
+            problems.append("LICENSING.md: names no licence text in LICENSES/")
+    else:
+        problems.append("LICENSING.md: missing")
+    for manifest in (repo / name for name in MANIFESTS):
+        if yaml is None or not manifest.is_file():
+            continue
+        for expression in ((yaml.safe_load(manifest.read_text()) or {}).get("license") or {}).values():
+            for licence in re.findall(r"[\w.+-]+", expression or ""):
+                if licence not in ("AND", "OR", "WITH"):
+                    named.setdefault(licence, manifest.name)
+    for licence, source in named.items():
+        if not (repo / "LICENSES" / f"{licence}.txt").is_file():
+            problems.append(f"LICENSES/{licence}.txt: missing, but {source} names it")
 
 
 def check_makefile(hw: Path, problems: list[str]) -> None:
@@ -1798,6 +1826,7 @@ def main() -> int:
     check_makefile(hw, problems)
     check_kibot_layers(hw, problems)
     check_gitignore(args.repo, problems)
+    check_licences(args.repo, problems)
     check_format(args.repo, problems, enforce=args.format == "enforce")
     check_prefab(hw, problems, enforce=args.prefab)
     check_source_stamp(hw)

@@ -19,18 +19,21 @@ class StockLibraries(unittest.TestCase):
         "4xxx", "4xxx_IEEE", "74xGxx", "74xx", "74xx_IEEE", "Auxiliary_Items", "Buffer",
         "CPLD_Xilinx", "CPU", "CPU_NXP_IMX", "DSP_Texas", "Fiber_Optic", "FPGA_Lattice",
         "GPU", "LED", "Security", "Device", "power", "Connector_Generic", "Logic_LevelTranslator",
+        "Ferrite_THT", "Panelization", "Rotary_Encoder",
     ]
     NOT_STOCK = ["KMLib_Boards_Modules", "KiCad-Master-Lib", "kml-custom", "BREAD_Slice"]
+    # Names that only start like a stock library.
+    NEAR_MISS = ["Connector_Custom", "Device_Mine", "PowerIC_Local", "LED_Matrix_Custom"]
 
     def test_stock_libraries_match(self):
         for lib in self.STOCK:
             with self.subTest(lib=lib):
-                self.assertTrue(validate_board.STOCK.match(lib))
+                self.assertIn(lib, validate_board.STOCK)
 
     def test_other_libraries_do_not_match(self):
-        for lib in self.NOT_STOCK:
+        for lib in self.NOT_STOCK + self.NEAR_MISS:
             with self.subTest(lib=lib):
-                self.assertIsNone(validate_board.STOCK.match(lib))
+                self.assertNotIn(lib, validate_board.STOCK)
 
 
 DEVICE_SYM = """(kicad_symbol_lib
@@ -75,6 +78,12 @@ class StockReferences(unittest.TestCase):
         out = self.problems(sch_lib_id="Device:Ferrite_Bead_Small")
         self.assertEqual(len(out), 1)
         self.assertIn("Device:Ferrite_Bead_Small", out[0])
+
+    def test_a_name_that_starts_like_a_stock_library_is_not_stock(self):
+        out = self.problems(sch_lib_id="Device_Mine:X", pcb_fp="Resistor_SMD_Mine:X")
+        self.assertEqual(len(out), 2, out)
+        for line in out:
+            self.assertIn("no such library", line)
 
     def test_sub_unit_name_is_not_a_symbol(self):
         self.assertEqual(len(self.problems(sch_lib_id="Device:FerriteBead_Small_0_1")), 1)

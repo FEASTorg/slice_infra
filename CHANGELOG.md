@@ -10,8 +10,16 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- `validate_board.py` takes only KiCad's own library names as stock, from the new
+  `data/kicad-stock-libraries.txt`. It took any name with a stock prefix, such as `Device_Mine`, and
+  missed `Ferrite_THT`, `Panelization` and `Rotary_Encoder` (#40).
+
 ### Changed
 
+- `validate_board.py` prints an advisory line for a board file with the source stamp's text variables
+  baked in by a KiCad save, and `docs/jlc-ordering.md` says how to commit a scripted board edit (#175).
 - `data/pin-sizes.csv`: the pins of Phoenix Contact 1719215, J2 of Slice_GDHB and Slice_VCDC.
 - `spec/slice/front-panel.md`: Slice_GDHB and Slice_VCDC fit under the lid with that terminal, and
   notch the panel for its wires.

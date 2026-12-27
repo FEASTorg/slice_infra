@@ -6,14 +6,14 @@ bus, and what a stop does and does not do. The slot itself is in
 
 It covers the 40 Slices and Loaf_x004 on main at 2026-12-24. **No stack has been powered to check
 these figures.** *Calculated* means worked out from a board file, a README rating or a datasheet.
-*Estimated* means that at least one input is my assumption. **Proposed** marks what is not
-decided: do not build on it yet.
+*Estimated* means that at least one input is my assumption.
 
 ## Before you switch on
 
 1. Add up the 12 V currents: [Power](#power).
 2. Give every bus device its own address: [Addresses](#addresses).
-3. Fit at most eight Slices and run the bus at 50 kHz: [The I²C bus](#the-ic-bus).
+3. Join the controller through a level shifter, fit at most eight Slices, and run the bus at 50 kHz:
+   [The I²C bus](#the-ic-bus).
 4. **Never insert or remove a Slice with the Loaf powered.** The bulk capacitors of some Slices
    charge with no soft start and pull the 12 V down (estimated: to between 9 and
    10 V for Slice_BUCK or Slice_STEP). Set Slice_DCMT's S1 and S2 and Slice_STEP's J5 with the supply off too.
@@ -132,6 +132,9 @@ READMEs describe. **Proposed:** make them the new defaults.
 
 ## The I²C bus
 
+- **Wire the controller through a level shifter: the bus is at 5 V.** This is the only supported
+  wiring, for a Raspberry Pi the [BSS138 shifter](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md).
+  A Pi wired straight to the Loaf gives 3.3 V, and a Nano is only sure to read HIGH from 3.5 V.
 - **Run it at 50 kHz.** On a Raspberry Pi 4 it was the only rate that ran clean, with the core clock
   pinned: 66 kHz and up lost data (CRUMBS'
   [platform setup](https://github.com/feastorg/CRUMBS/blob/main/docs/platform-setup.md#the-ic-bus)).
@@ -151,18 +154,13 @@ without the Nanos' own pull-ups. I²C allows 1.0 µs at 100 kHz.
 **Pull-down budget.** Whatever holds a line LOW sinks the current of every pull-up on it. An
 ATmega328P is specified for 3 mA at 0.4 V. Calculated, at nominal values:
 
-| Wiring | The controller's side takes | Left for the Slices | That is |
-| --- | --- | --- | --- |
-| Pi through the [BSS138 shifter](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md): 5 V bus | 2.36 mA (10 kΩ to 5 V, 1.8 kΩ and 10 kΩ to 3.3 V) | 0.64 mA | two 10 kΩ Slices, or one 4.7 kΩ Slice |
-| Pi wired straight to the Loaf: 3.3 V bus | 1.61 mA (1.8 kΩ) | 1.39 mA | four 10 kΩ Slices, or two 4.7 kΩ Slices |
-
+- The Pi and the shifter take 2.36 mA (10 kΩ to 5 V, 1.8 kΩ and 10 kΩ to 3.3 V). That leaves 0.64 mA
+  for the Slices: two 10 kΩ Slices, or one 4.7 kΩ Slice.
 - A 10 kΩ Slice takes 0.29 mA and a 4.7 kΩ Slice 0.62 mA. Which is which is in
   [Logic levels and pull-ups](slice-interface-1.md#logic-levels-and-pull-ups).
 - A Nano whose sketch starts I²C also pulls each line up inside the chip: about 0.13 mA each
   (estimated, 35 kΩ). Eight take 1.05 mA, which is more than the shifter leaves.
 - Over the budget, a LOW is no longer sure to be low enough. Expect errors, not damage.
-
-**Proposed:** the shifted 5 V bus as the only supported wiring.
 
 ### A line that stays LOW
 

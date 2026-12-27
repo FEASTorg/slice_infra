@@ -159,20 +159,23 @@ Interface 2, at 3.3 V (BUS-6 and BUS-7).
   them through BSS138 level shifters (Q1–Q3) with 10 kΩ pull-ups to +5V (R4,
   R5, R6).
 - **A Slice fits no pull-ups on SDA and SCL.** The controller's side of the bus
-  provides them. A pull-up to +5V on a Slice would lift a 3.3 V controller's pins.
-- The bus level follows the controller:
-  - **A Raspberry Pi wired straight to the Loaf: 3.3 V.** A 5 V Nano is only sure
-    to read HIGH from 3.5 V (0.7 × VCC, ATmega328P datasheet, 2-wire serial
-    interface), so this stack has no margin.
-  - **A level shifter between the Pi and the Loaf: 5 V.** Nanos are in spec. Do
-    not fit a Slice that puts 3.3 V parts on the bus with no level translation
-    (the two listed below).
-  - Slice Interface 2 settles it: 3.3 V, with a translating buffer on every Slice
+  provides them. Each further pull-up takes from the current that a device can sink
+  ([The I²C bus](stacking.md#the-ic-bus)).
+- **SDA and SCL are at 5 V. A 3.3 V controller, such as a Raspberry Pi, joins them
+  through a level shifter.** That is the only supported wiring
+  ([how](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md)).
+  - **Do not wire a Pi straight to the Loaf.** A 5 V Nano is only sure to read HIGH
+    from 3.5 V (0.7 × VCC, ATmega328P datasheet, 2-wire serial interface), so 3.3 V
+    has no margin.
+  - Do not put 3.3 V parts on the bus with no level translation: the two Slices
+    listed below can.
+  - Slice Interface 2 differs: 3.3 V, with a translating buffer on every Slice
     ([RFC 0001](../../rfcs/0001-slice-interface-2/03-bus.md)).
 - What pulls SDA and SCL up today:
   - Ctrl_ESPT pulls them to +3.3V through 2.2 kΩ (R8, R9, behind solder
     jumpers JP3 and JP4, bridged by default) and adds an LTC4311 rise-time
-    accelerator (U2). Its ESP32 drives pins 3–4 with no level translation.
+    accelerator (U2). Its ESP32 drives pins 3–4 with no level translation. **That is
+    not the supported wiring.** The board is archived.
   - Slice_AOEM has four 4.7 kΩ pull-ups to +5V on each line, reaching the
     bus only when its open jumpers JP1 and JP2 are bridged to the bus side.
   - Slice_THRM_31855 (R8, R9) and Slice_THRM_31856 (R33, R34) have places for
@@ -192,11 +195,12 @@ Interface 2, at 3.3 V (BUS-6 and BUS-7).
   | Slice_IAQM | the BME280 and ENS160, on SCL and SDA, by default (JP1, JP2) | 4.7 kΩ | 0.70 mA |
   | Slice_THRM_31855, Slice_THRM_31856 | the 4-pin I²C connector, on SCL and SDA | 4.7 kΩ | 0.70 mA |
 
-  The load is 3.3 V over the resistor. How many such Slices a Loaf can take, with
-  each controller wiring, is in [The I²C bus](stacking.md#the-ic-bus).
+  The load is 3.3 V over the resistor. How many such Slices a Loaf can take is in
+  [The I²C bus](stacking.md#the-ic-bus).
 - Two Slices can put 3.3 V parts on the bus lines with no level translation: the
   Atlas carriers on Slice_ACAR_S2L and Slice_ACAR_L2L, when SW1 (or SW2) is at
-  `3V3 I2C`.
+  `3V3 I2C`. **Do not use that position on a 5 V bus.** The other one, `5V UART`,
+  needs firmware that answers on the bus. Today there is only a bench sketch.
 - No Slice pulls INT up on the bus side by default. Slice_STPC (R19, JP22) and
   the four Nucleo and Pico templates (R9, JP5) have 10 kΩ to +5V behind a solder
   jumper that is open by default.
@@ -204,7 +208,8 @@ Interface 2, at 3.3 V (BUS-6 and BUS-7).
   - with the bus SDA and SCL, +5V and ground: Slice_HEAT, Slice_IAQM,
     Slice_LVAI and Slice_RLAY;
   - with the bus SDA and SCL, +3V3 and ground: Slice_ACAR_L2L and
-    Slice_ACAR_S2L;
+    Slice_ACAR_S2L. **Do not plug a 3.3 V device in there: its lines would be at
+    5 V**;
   - with +3V3, ground, and a translated copy of the bus: Slice_THRM_31855
     (through U9) and Slice_THRM_31856 (through U10).
   A device plugged in there is on the slot bus. **Not defined:** what may be

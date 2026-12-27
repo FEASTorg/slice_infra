@@ -10,6 +10,12 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ## [Unreleased]
 
+---
+
+## v1.21.32 — 2026-12-26
+
+Board workflows run their scripts on locked dependencies, and a release zip carries the board's licence texts.
+
 ### Fixed
 
 - `validate_board.py` takes only KiCad's own library names as stock, from the new

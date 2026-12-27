@@ -28,6 +28,9 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 - `spec/slice/firmware.md` has a rule for the twelve Slices that heat, move or switch a load: a stop
   cuts their outputs in hardware, and they go off by themselves after 10 s without a message. A
   controller may set another time, up to 60 s.
+- `validate_board.py` warns when a board's `.gitignore` lacks a line of `templates/gitignore`, and when the repo
+  tracks a file that the template or its own `.gitignore` ignores. It never fails a board, skips `archive/`, and
+  leaves alone what a `!path` line takes back in.
 
 ### Changed
 
@@ -37,6 +40,9 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
   two in Slice Interface 1, and proposed in `spec/slice/stacking.md`.
 - There is no limit per slot, only the 6 A of a Loaf and its chain. `spec/slice/stacking.md` had
   proposed 3 A, and Slice Interface 1 called it not defined.
+- `templates/gitignore` also covers KiCad's `*-bak`, `_autosave-*`, `*.lck` and `*-cache.lib` files, Gerbers and
+  drill files, `.pio/`, `build/`, `_gate_out/`, the caches of Python and Jupyter, and files of macOS, Windows and
+  Obsidian. A repo's own lines go under "This repo".
 - `templates/docs-pipeline.yml` and `templates/release.yml` call the reusable workflows at `@v1.22.0`.
 
 ---

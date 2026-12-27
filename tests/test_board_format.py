@@ -206,7 +206,7 @@ def core_parts(pattern: str, mcu: str, version: str = "v0") -> dict[str, tuple]:
     out = {}
     for role, p in parts.items():
         ref = p["ref"] if isinstance(p["ref"], str) else p["ref"][-1]
-        out[role] = (f"Package:{p['footprint']}", ref, p["at"][0], p["at"][1], p["at"][2], p["side"])
+        out[role] = (f"Package_SO:{p['footprint']}", ref, p["at"][0], p["at"][1], p["at"][2], p["side"])
     return out
 
 
@@ -319,7 +319,7 @@ class FormatCheck(unittest.TestCase):
 
     def test_wrong_footprint(self):
         u = core_parts("slice-S-v0", "nano")["buck_u"]
-        found, _ = self.findings(self.board(change={"buck_u": ("Package:TSOT-23-6", *u[1:])}))
+        found, _ = self.findings(self.board(change={"buck_u": ("Package_SO:TSOT-23-6", *u[1:])}))
         self.assertEqual([f["item"] for f in found], ["core.buck_u"])
         self.assertIn("TSOT-23-6", found[0]["msg"])
 
@@ -386,7 +386,7 @@ class FormatCheck(unittest.TestCase):
             mcu = core_parts(pattern, "nano", "v1")["mcu"]
             soldered = ("Module:Arduino_Nano", *mcu[1:])
             with self.subTest(pattern=pattern):
-                self.assertEqual(mcu[0], "Package:Arduino_Nano_Headers")
+                self.assertEqual(mcu[0], "Package_SO:Arduino_Nano_Headers")
                 self.assertEqual(self.items(self.board(pattern, built="v1", declared="v1")), [])
                 repo = self.board(pattern, change={"mcu": soldered}, built="v1", declared="v1")
                 self.assertEqual(self.items(repo), ["core.mcu"])
@@ -628,7 +628,10 @@ class ExitCodes(unittest.TestCase):
             )
             parts = list(core_parts("slice-S-v0", "nano").values())
             parts.append(("Device:R", "R9", 0.6, 80.0, 0.0, "B"))  # in the bus-edge strip
-            (repo / "hardware" / "BREAD_Slice.kicad_pcb").write_text(pcb(70.0, 100.0, parts))
+            baked = '(kicad_pcb\n\t(property "SOURCE_STAMP" "UNSTAMPED")'
+            (repo / "hardware" / "BREAD_Slice.kicad_pcb").write_text(
+                pcb(70.0, 100.0, parts).replace("(kicad_pcb", baked, 1)
+            )
             (repo / "slice.yaml").write_text(
                 yaml.safe_dump({"hardware": {"mounting": {"pattern": "slice-S-v0"}, "mcu": {"form_factor": "nano"}}})
             )
@@ -646,6 +649,7 @@ class ExitCodes(unittest.TestCase):
                     ):
                         self.assertEqual(vb.main(), code, out.getvalue())
                     self.assertIn("zones.bus_edge_strip:R9", out.getvalue())
+                    self.assertIn("has SOURCE_STAMP baked in", out.getvalue())
 
 
 if __name__ == "__main__":

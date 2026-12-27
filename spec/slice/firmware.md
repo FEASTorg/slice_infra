@@ -193,10 +193,13 @@ D1 is an output
 | ATmegaBOOT (ATmega328P (Old Bootloader)) | after every reset, power-on included | an output with one HIGH pulse of 100 ms, then LOW; still an output when the firmware starts |
 
 A pull resistor cannot hold a pin that is driven. So a load switched from D13
-switches at such a reset, whatever resistor is fitted. Where another output
-drives D13 as an input to the Nano, the two outputs fight until the boot loader
-is done, and a series resistor limits the current: Slice_USBP (R50) and Slice_DCMT (R27)
-have 430 Ohm, at most 12 mA from 5 V.
+switches at such a reset, whatever resistor is fitted. Two rules follow for a board:
+
+- **Nothing that heats or moves a load goes on D13 or D1.** No Slice on main breaks this:
+  Slice_STEP's D13 is driver 1's direction, which moves nothing without a step.
+- **Where another output drives D13, fit 430 Ohm in series.** Otherwise the two outputs fight
+  until the boot loader is done. Slice_USBP (R50) and Slice_DCMT (R27) have it: at most 12 mA
+  from 5 V.
 
 Slice_RLHT meets the safe-level rule. On its current board 100 kOhm holds HTR_EN low,
 which opens both relays and takes the supply from the triac's gate drive. On its older
@@ -217,7 +220,8 @@ a stop nor a timer switches it off. Each of the twelve, and every new Slice of t
 rules:
 
 - **A stop cuts the outputs in hardware,** without the sketch. All twelve boards on main do
-  ([E-stop Polarity](#e-stop-polarity)). Boards made from older files may not.
+  ([E-stop Polarity](#e-stop-polarity)). Boards made from older files may not. One stuck chip
+  defeats it: [What a stop cannot do](stacking.md#what-a-stop-cannot-do).
 - **The outputs go off by themselves about 5 s after the controller's last message.** A
   controller that has crashed must not leave a heater on.
 

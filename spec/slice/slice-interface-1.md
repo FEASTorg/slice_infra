@@ -94,11 +94,16 @@ INT and SYNC. What is proposed, and why not to use them yet, is in
   with no diode. The buck of today's Slices has an
   [enable divider](formats.md#the-cores-5-v-buck) and stays off at 4 V. A board made
   from older files runs, and the USB port supplies it. The 4 V is calculated from
-  the diode drops, not measured. Every Slice does this but these ten
-  (main, 2026-12-24):
+  the diode drops, not measured. **So plug USB into a Slice only while the Loaf is
+  on, and unplug it before you switch the Loaf off**
+  ([Before you switch on](stacking.md#before-you-switch-on)). Every Slice feeds the bus but
+  these seventeen
+  (main, 2026-12-27):
   - Slice_TEMP_NANO_S2L, Slice_TEMP_NUCL_L4L, Slice_TEMP_NUCL_S4L and the four PRTO
     boards have a Schottky diode (D3) between +12V and the buck's input. A new Slice
     fits it too.
+  - Slice_BUCK, Slice_DCMT, Slice_IOAC, Slice_IOCT, Slice_RLHT, Slice_SERV and Slice_STEP have a
+    B340A in the same place.
   - Slice_STPC, Slice_TEMP_PICO_L4L and Slice_TEMP_PICO_S2L have a diode (D2)
     between +5V and the Pico's VSYS.
 - **A Slice with its own supply terminal** (motors, heaters, servos, field power)
@@ -209,7 +214,8 @@ and boot rules in [E-stop Input](firmware.md#e-stop-input).
 - A relay that loses its coil supply closes its normally closed (NC) contact.
   On Slice_RLAY, the one Slice with NC contacts on its terminals, a stop cuts
   the supply of all four coils (U2, Q6 and Q5), as does a loss of power: a load
-  wired to NO turns off, and a load wired to NC turns on.
+  wired to NO turns off, and a load wired to NC turns on. **So wire a load that
+  must stop on an e-stop to NO, never to NC.**
 
 ## Addressing
 

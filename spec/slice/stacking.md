@@ -21,13 +21,19 @@ decided: do not build on it yet.
    loads start at once: [What a stop does](#what-a-stop-does).
 6. Use **one USB cable per stack**, from a laptop on battery or through an isolator. Each cable
    joins the PC's ground to the Loaf's, so a second one, or a mains-powered PC, makes another
-   path for motor and heater current. **Unplug USB before you switch the Loaf off, and plug it in
-   again only when the Loaf is on.** With the Loaf off, USB in most Slices puts about
+   path for motor and heater current. **USB only while the Loaf is on:** plug it in after you switch
+   the Loaf on, and unplug it before you switch the Loaf off. A board's first power-up page may do it
+   the other way round once, to measure the +5V. With the Loaf off, USB in most Slices puts about
    [4 V on the bus](slice-interface-1.md#power). Today's boards wait for the 12 V. On a board made
    from older files +5V can pass 6 V when the 12 V comes back
    ([why, and how to tell](formats.md#the-cores-5-v-buck)).
    Slice_BUCK, Slice_LEPD, Slice_RLAY, Slice_SERV and Slice_THRM_31856 take commands or give
    readings over USB only. With two of them in a stack, put an isolator in every cable but one.
+7. **Wire a load that must stop to a relay's NO contact, never to NC.** A stop releases the relays,
+   and that closes NC.
+8. **Try the stop before each run.** Press it while an output is on, and see that the output goes
+   off, not only that the LEDs turn red. Why this matters:
+   [What a stop cannot do](#what-a-stop-cannot-do).
 
 ## Power
 
@@ -233,6 +239,20 @@ shows.
 The rule is that such a Slice switches its outputs off by itself after about 5 s without a message.
 [Only two have the timer yet](firmware.md#a-slice-that-heats-moves-or-switches-a-load), so do not
 count on it.
+
+### What a stop cannot do
+
+**One chip per Slice carries the stop:** the buffer behind pin 6. If its output is stuck at run, the
+hardware does not cut the outputs. The sketch reads the same signal, so it sees no stop either: the
+status LED stays green, and no message comes. The other Slices still stop.
+
+There is no second path for now. Two things cover it, and both are needed:
+
+- [Try the stop before each run](#before-you-switch-on).
+- **Give each heater an external thermal cut-off** that opens its supply without any Slice.
+
+**These boards are not certified safety equipment.** Do not rely on their stop where its failure could
+injure someone.
 
 ## INT and SYNC
 

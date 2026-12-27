@@ -12,6 +12,11 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Added
 
+- `spec/slice/stacking.md` names the known limit of the stop: one buffer chip stuck at run defeats it,
+  and the sketch does not see that. The boards are not certified safety equipment.
+- Four safety rules in `spec/slice/`, each where it is needed: nothing that heats or moves a load on a
+  Nano's D13 or D1, and 430 ohm where another output meets D13; a load that must stop on NO, never NC;
+  USB only while the Loaf is on; try the stop before each run.
 - `spec/slice/firmware.md` has a rule for the twelve Slices that heat, move or switch a load: a stop
   cuts their outputs in hardware, and they go off by themselves after about 5 s without a message.
 

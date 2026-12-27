@@ -226,8 +226,8 @@ rules:
 - **A stop cuts the outputs in hardware,** without the sketch. All twelve boards on main do
   ([E-stop Polarity](#e-stop-polarity)). Boards made from older files may not. One stuck chip
   defeats it: [What a stop cannot do](stacking.md#what-a-stop-cannot-do).
-- **The outputs go off by themselves about 5 s after the controller's last message.** A
-  controller that has crashed must not leave a heater on.
+- **The outputs go off by themselves 10 s after the controller's last message.** A controller
+  that has crashed must not leave a heater on.
 
 For the second rule:
 
@@ -245,7 +245,11 @@ For the second rule:
   ([Command Watchdog](#command-watchdog)). The status LED is amber.
 - **A heater that runs for days needs a controller that talks for days.** One status query a second is
   enough. A job without a controller is started over USB.
-- Open: whether a controller may set another time with `SET_WATCHDOG`, or 0 for none.
+- **10 s is the default, and a controller may set another time** with `SET_WATCHDOG`, up to 60 s.
+  0 does not switch the timer off: it puts the 10 s back. At the bench a typed command may still
+  switch it off, as `WDOG=0` does on Slice_DCMT and Slice_RLHT.
+
+Why 10 s: at 5 s, a rig that asks every 2.5 s lost its heater to one late message.
 
 **"Off" is not harmless everywhere.** Where the sketch can switch the power, it is the state that an
 e-stop gives the outputs, or the brake where the contracts name it, as for Slice_DCMT. On two boards
@@ -271,10 +275,13 @@ Plan the machine so that this state is safe.
 **What it costs on the bus** (calculated). A keep-alive is 8 bytes: the address, type, opcode and
 length, three bytes of data and the CRC, as in the lease form of `SET_WATCHDOG`. That is 74 clocks
 with the start and the stop: about 0.75 ms at 100 kHz, and 1.5 ms at the 50 kHz that
-[stacking](stacking.md#the-ic-bus) recommends. Eight Slices, each once a second, take 1.2 % of the
-bus at 50 kHz, and three messages in a row can be lost. A status query, with its reply of 31 bytes,
-takes about 7 ms at 50 kHz: 5.5 % for eight. A controller that polls anyway needs no
-keep-alive.
+[stacking](stacking.md#the-ic-bus) recommends. A status query, with its reply of 31 bytes, takes
+about 7 ms at 50 kHz. A controller that polls anyway needs no keep-alive.
+
+| Each Slice gets a message | Eight Slices, keep-alives, 50 kHz | Eight Slices, status queries, 50 kHz | Messages in a row that can be lost |
+| --- | --- | --- | --- |
+| every 1 s | 1.2 % of the bus | 5.5 % | 8 |
+| every 2.5 s | 0.5 % | 2.2 % | 2 |
 
 **Not yet met.** Only Slice_DCMT and Slice_RLHT have the timer, for their G1 and G2 boards, and it
 is off until a controller arms it. Once armed, it also differs from this rule: it runs on through a

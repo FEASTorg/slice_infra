@@ -622,6 +622,10 @@ class ExitCodes(unittest.TestCase):
             repo = Path(d, "Slice_TEST")
             (repo / "hardware").mkdir(parents=True)
             (repo / ".gitignore").write_text(".history/\n*.kicad_prl\n")
+            (repo / "LICENSE").write_text("GPL\n")
+            (repo / "LICENSING.md").write_text("LICENSES/CERN-OHL-S-2.0.txt\n")
+            (repo / "LICENSES").mkdir()
+            (repo / "LICENSES" / "CERN-OHL-S-2.0.txt").write_text("CERN\n")
             (repo / "hardware" / "config.kibot.yaml").write_text("outputs: []\n")
             (repo / "hardware" / "BREAD_Slice.kicad_pro").write_text(
                 '{"board": {"design_settings": {"rule_severities": {"footprint_symbol_mismatch": "error"}}}}'

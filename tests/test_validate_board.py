@@ -103,5 +103,51 @@ class StockReferences(unittest.TestCase):
         self.assertEqual(out, [])
 
 
+class Licences(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name)
+        (self.repo / "LICENSES").mkdir()
+        for name in ("LICENSE", "LICENSES/GPL-3.0-or-later.txt", "LICENSES/CERN-OHL-S-2.0.txt"):
+            (self.repo / name).write_text("text\n")
+        (self.repo / "LICENSING.md").write_text(
+            "[a](LICENSES/GPL-3.0-or-later.txt)\n[b](LICENSES/CERN-OHL-S-2.0.txt)\n"
+        )
+
+    def problems(self) -> list[str]:
+        out: list[str] = []
+        validate_board.check_licences(self.repo, out)
+        return out
+
+    def test_complete(self):
+        self.assertEqual(self.problems(), [])
+
+    def test_missing_file(self):
+        for name in ("LICENSE", "LICENSING.md", "LICENSES/CERN-OHL-S-2.0.txt"):
+            with self.subTest(name=name):
+                text = (self.repo / name).read_text()
+                (self.repo / name).unlink()
+                self.assertEqual([p.split(":")[0] for p in self.problems()], [name])
+                (self.repo / name).write_text(text)
+
+    def test_licensing_names_no_text(self):
+        (self.repo / "LICENSING.md").write_text("All rights reserved.\n")
+        self.assertEqual(self.problems(), ["LICENSING.md: names no licence text in LICENSES/"])
+
+    def test_manifest_licence_without_text(self):
+        (self.repo / "grain.yaml").write_text(
+            "license:\n  hardware: CERN-OHL-S-2.0 OR MIT\n  firmware: null\n  docs: CC-BY-4.0\n"
+        )
+        self.assertEqual(
+            self.problems(),
+            [f"LICENSES/{x}.txt: missing, but grain.yaml names it" for x in ("MIT", "CC-BY-4.0")],
+        )
+
+    def test_manifest_without_licence(self):
+        (self.repo / "slice.yaml").write_text('schema_version: "2.5"\n')
+        self.assertEqual(self.problems(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

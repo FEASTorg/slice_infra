@@ -56,7 +56,7 @@ from it.
 | [5vxws](https://osf.io/5vxws/) | BREAD Slice - 4 Channel Relay (SLC_RLAY) | linked | [Slice_RLAY](https://github.com/feastorg/Slice_RLAY) |
 | [j9rh5](https://osf.io/j9rh5/) | BREAD Slice - USB Port (SLC_USBP) | linked | [Slice_USBP](https://github.com/feastorg/Slice_USBP) |
 | [742ez](https://osf.io/742ez/) | BREAD Slice -- Analog Reader / FFT (SLC_LVAI) | linked | [Slice_LVAI](https://github.com/feastorg/Slice_LVAI) |
-| [sfehu](https://osf.io/sfehu/) | BREAD Slice - Thermocouple Reader (SLC_THRM) | linked | [Slice_THRM_31855](https://github.com/feastorg/Slice_THRM_31855) |
+| [sfehu](https://osf.io/sfehu/) | BREAD Slice - Thermocouple Reader (SLC_THRM) | linked | [Slice_THRM_31855](https://github.com/feastorg/Slice_THRM_31855), [Slice_THRM_31856](https://github.com/feastorg/Slice_THRM_31856) |
 | [9gm5h](https://osf.io/9gm5h/) | BREAD Slice - Field Solar Power (SLC_SOLR) | linked | [Slice_SOLR](https://github.com/feastorg/Slice_SOLR) |
 | [m53fu](https://osf.io/m53fu/) | BREAD Slice-- Heating Element Controller (SLC_HEAT) | linked | [Slice_HEAT](https://github.com/feastorg/Slice_HEAT) |
 | [2xpnu](https://osf.io/2xpnu/) | BREAD Slice -- Buck Converter / Analog Signal Generator (SLC_BUCK) | linked | [Slice_BUCK](https://github.com/feastorg/Slice_BUCK) |
@@ -65,26 +65,36 @@ from it.
 | [7mk4w](https://osf.io/7mk4w/) | LOAF_x04 Backplane | component | [Loaf_x004](https://github.com/feastorg/Loaf_x004) |
 | [nxrtm](https://osf.io/nxrtm/) | LOAF_ESPC - ESP32 Controller | component | [Ctrl_ESPT](https://github.com/feastorg/Ctrl_ESPT) |
 | [a8nk5](https://osf.io/a8nk5/) | BREAD Slice - Audio Analysis (SLC_AAFT) | linked | none |
-| [ajmbe](https://osf.io/ajmbe/) | BREAD Slice - +/- 10A Current Sensor (SLC_CR10) | linked | none |
-| [xe6cz](https://osf.io/xe6cz/) | BREAD Slice - +/- 20A Current Sensor (SLC_CR20) | linked | none |
-| [xpgf8](https://osf.io/xpgf8/) | BREAD Slice - +/- 40A Current Sensor (SLC_CR40) | linked | none |
+| [ajmbe](https://osf.io/ajmbe/) | BREAD Slice - +/- 10A Current Sensor (SLC_CR10) | linked | [Slice_VCDC](https://github.com/feastorg/Slice_VCDC) |
+| [xe6cz](https://osf.io/xe6cz/) | BREAD Slice - +/- 20A Current Sensor (SLC_CR20) | linked | [Slice_VCDC](https://github.com/feastorg/Slice_VCDC) |
+| [xpgf8](https://osf.io/xpgf8/) | BREAD Slice - +/- 40A Current Sensor (SLC_CR40) | linked | [Slice_VCDC](https://github.com/feastorg/Slice_VCDC) |
 | [4mzs8](https://osf.io/4mzs8/) | BREAD Slice - Pump Control Board (Specialized) (SLC_PUMP) | linked | none |
 | [x4yqj](https://osf.io/x4yqj/) | BREAD LOAF_x08 | component | [Loaf_x008](https://github.com/feastorg/Loaf_x008) |
 
-Nine repos are tied to their pages by content. On 2026-12-13 each held files
-byte-identical to a version on its OSF page: Loaf_x008 (22 files), Slice_RLAY
-(6), Slice_STEP (5), Slice_DCMT (4), Slice_SERV (3), Slice_USBP (3),
-Slice_LVAI (1), Loaf_x004 (1) and Ctrl_ESPT (1). Loaf_x008 also holds x4yqj's
-file history, imported with its OSF dates.
+All but one of these repos are tied to their OSF page by more than its title.
 
-Slice_RLHT shares no identical file with pf6gy. It is tied by its four
-`archive/hw_archive/osf_*` snapshots, whose dates are dates of pf6gy's file
-versions. The READMEs of Slice_ACAR_S2L and Slice_ACAR_L2L say their circuits
-were re-entered from the board on zbg98. The other rows with a repo are matched
-by title only. LOAF_ESPC on OSF is Ctrl_ESPT here (named Loaf_ESPT until
-2026-11-27).
+Ten hold files byte-identical to a version on their page, as compared on
+2026-12-26: Loaf_x008 (22 files), Slice_RLAY (6), Slice_STEP (5), Slice_DCMT
+(4), Slice_SERV (3), Slice_USBP (3), Slice_LVAI (1), Slice_VCDC (1), Loaf_x004
+(1) and Ctrl_ESPT (1). Loaf_x008 also holds x4yqj's file history, imported with
+its OSF dates.
 
-Slices not in the table have no OSF page that we know of. Other people have
+Others held such files earlier in their git history: Slice_HEAT (13),
+Slice_BUCK (12), Slice_THRM_31855 (2) and Slice_SOLR (1, a datasheet).
+Slice_THRM_31856 was split from Slice_THRM_31855 on 2025-09-24.
+
+Slice_VCDC began as the 10 A current sensor, with ten files from ajmbe, and was
+then a sensor for 10 A, 20 A or 40 A. Slice_VCAC was split from it on
+2025-04-19.
+
+Slice_RLHT is tied by its four `archive/hw_archive/osf_*` snapshots, whose dates
+are dates of pf6gy's file versions. The READMEs of Slice_ACAR_S2L and
+Slice_ACAR_L2L say their circuits were re-entered from the board on zbg98.
+Slice_TEMP_NANO_S2L is matched by title only.
+
+LOAF_ESPC on OSF is Ctrl_ESPT here (named Loaf_ESPT until 2026-11-27).
+
+Slices not named above have no OSF page that we know of. Other people have
 published BREAD Slices on OSF as separate projects that u2h4g does not link;
 they are not listed here.
 

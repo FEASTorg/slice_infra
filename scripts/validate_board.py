@@ -99,6 +99,11 @@ from inside KiCad and silently passes CI:
  16. LICENSE and LICENSING.md exist, and LICENSES/ has the text of every licence that LICENSING.md
      or the manifest names. Most boards once declared CERN-OHL-S-2.0 and shipped only the GPL.
 
+ 17. .gitignore has every line of templates/gitignore, and the repo tracks no file that the template
+     or its own .gitignore ignores: KiCad backups and caches, build folders, old Gerbers. A warning,
+     never a failure. archive/ keeps old boards and firmware as they were, so it is not looked at. A
+     file tracked on purpose is taken back in by a `!path` line in the repo's .gitignore.
+
 Requires: KiCad-Master-Lib, via --master-lib or $KICAD_MASTER_LIB.
 """
 
@@ -126,6 +131,7 @@ KICAD10_SCH = 20260306
 
 # Libraries that ship with KiCad. Anything else must come from KiCad-Master-Lib.
 STOCK_LIST = Path(__file__).resolve().parent.parent / "data" / "kicad-stock-libraries.txt"
+GITIGNORE_TEMPLATE = Path(__file__).resolve().parent.parent / "templates" / "gitignore"
 STOCK = frozenset(line for line in STOCK_LIST.read_text().splitlines() if line and not line.startswith("#"))
 
 LIB_RE = re.compile(r'\(name "([^"]+)"\)\(type "KiCad"\)\(uri "([^"]+)"\)')
@@ -361,6 +367,54 @@ def check_gitignore(repo: Path, problems: list[str]) -> None:
             "so tracking it dirties the tree constantly (it is per-developer local state, "
             "not design intent)"
         )
+
+
+def gitignore_lines(text: str) -> list[str]:
+    return [line for line in map(str.strip, text.splitlines()) if line and not line.startswith("#")]
+
+
+def repo_file_findings(repo: Path) -> tuple[list[tuple[str, str]], str | None]:
+    """What the repo's .gitignore lacks, and what the repo tracks that is ignored; and why git was not asked."""
+    found: list[tuple[str, str]] = []
+    gitignore = repo / ".gitignore"
+    if gitignore.is_file():  # check_gitignore fails a board without one
+        have = set(gitignore_lines(gitignore.read_text()))
+        lacks = [line for line in gitignore_lines(GITIGNORE_TEMPLATE.read_text()) if line not in have]
+        if lacks:
+            found.append((".gitignore", f"lacks {len(lacks)} line(s) of templates/gitignore: {' '.join(lacks)}"))
+    # git itself matches the patterns. The repo's own .gitignore files come after the template, so a
+    # `!path` there takes a file back in. In CI the checkout belongs to another user than the container's.
+    cmd = ["git", "-c", "safe.directory=*", "-C", str(repo), "ls-files", "-z", "--cached", "--ignored"]
+    cmd += [f"--exclude-from={GITIGNORE_TEMPLATE}", "--exclude-per-directory=.gitignore"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+    except OSError as e:
+        return found, f"git did not run ({e})"
+    if r.returncode:
+        return found, f"not a git checkout ({(r.stderr.strip().splitlines() or ['no message'])[0]})"
+    folders: dict[str, list[str]] = {}
+    for f in r.stdout.split("\0"):
+        if f and not f.startswith("archive/"):
+            folders.setdefault(f.rpartition("/")[0], []).append(f)
+    for folder, files in sorted(folders.items()):
+        what = files[0] if len(files) == 1 else f"{len(files)} files in {folder or '.'}/, such as {files[0]}"
+        found.append(("tracked", what))
+    return found, None
+
+
+def check_repo_files(repo: Path) -> None:
+    """The .gitignore template and tracked junk: printed, never a problem, so no board fails on them."""
+    found, note = repo_file_findings(repo)
+    if note:
+        print(f"  tracked files not checked: {note}")
+    elif not found:
+        print("  .gitignore and tracked files: no warnings")
+    if found:
+        print(f"  .gitignore and tracked files (warning only): {len(found)} finding(s)")
+    if any(item == "tracked" for item, _ in found):
+        print("    git rm --cached what is tracked by mistake; for a file kept on purpose add !path to .gitignore")
+    for item, msg in found:
+        print(f"    {'warning':9s} {item}: {msg}")
 
 
 def check_licences(repo: Path, problems: list[str]) -> None:
@@ -1832,6 +1886,7 @@ def main() -> int:
     check_source_stamp(hw)
     check_baked_stamp(hw)
     check_warnings(args.repo, hw)
+    check_repo_files(args.repo)
 
     name = args.repo.resolve().name
     if problems:

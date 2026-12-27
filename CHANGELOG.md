@@ -31,7 +31,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 - Licensing is split by component, as on the Nano boards: hardware CERN-OHL-S-2.0, software
   GPL-3.0-or-later, and documentation the licence of what it describes. `LICENSING.md` says so, a root
   `LICENSE` lets GitHub detect one, and the texts in `LICENSES/` have their SPDX names. The 1.0 manifest
-  templates and specs no longer give documentation CC-BY-4.0.
+  templates and specs no longer give documentation CC-BY-4.0. Third-party files, such as datasheets
+  and 3D models, keep their own terms.
 - `board_release.py` adds a board's `LICENSING.md` and `LICENSES/` to its release zip.
 
 ---

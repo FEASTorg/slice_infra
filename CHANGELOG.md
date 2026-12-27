@@ -18,6 +18,8 @@ For schema-specific changes, see [SCHEMA_CHANGELOG.md](SCHEMA_CHANGELOG.md).
 
 ### Changed
 
+- `CITATION.md` says how each repo is tied to its OSF page: by identical files, now or earlier in
+  its history, or by its README. The table gains Slice_VCDC, Slice_ACAR_L2L and Slice_THRM_31856 (#176).
 - `validate_board.py` prints an advisory line for a board file with the source stamp's text variables
   baked in by a KiCad save, and `docs/jlc-ordering.md` says how to commit a scripted board edit (#175).
 - `data/pin-sizes.csv`: the pins of Phoenix Contact 1719215, J2 of Slice_GDHB and Slice_VCDC.
